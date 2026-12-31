@@ -1,0 +1,125 @@
+/**
+ * @file One canvas, one WebGLRenderer, split into side and front viewports
+ * with the scissor test. Reads playback position from a ref every frame so
+ * React never re-renders for this animation.
+ */
+
+import { useEffect, useRef } from 'react'
+import * as THREE from 'three'
+import { createScene } from '../scene/createScene.js'
+import { createSideCamera, updateSideFraming, scaleBarStep } from '../scene/sideView.js'
+import { createFrontCamera, updateFrontPosition } from '../scene/frontView.js'
+
+/**
+ * @param {Object} props
+ * @param {{current: {range: number, speed: number, thrust: number}}} props.pointRef Playback position, updated every frame.
+ * @param {'fore'|'aft'|null} props.activeEngine Which engine the current/last command used.
+ * @param {{fore: import('../sim/physics.js').Engine, aft: import('../sim/physics.js').Engine}} props.loadout
+ * @param {number} props.startRange The level's starting range, for the initial camera framing.
+ * @param {number} props.rate Playback rate, e.g. 12 for "x12".
+ * @param {boolean} props.isPlaying
+ */
+export function ViewCanvas({ pointRef, activeEngine, loadout, startRange, rate, isPlaying }) {
+  const wrapperRef = useRef(null)
+  const canvasRef = useRef(null)
+  const scaleBarRef = useRef(null)
+  const propsRef = useRef({ pointRef, activeEngine, loadout, startRange })
+  useEffect(() => {
+    propsRef.current = { pointRef, activeEngine, loadout, startRange }
+  })
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    const wrapper = wrapperRef.current
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true })
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+
+    const { scene, ship, dispose } = createScene()
+    let aspectHalf = 1
+    const sideCamera = createSideCamera(aspectHalf)
+    const frontCamera = createFrontCamera(aspectHalf)
+
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+
+    let frameId
+    let stopped = false
+
+    function resize() {
+      const { clientWidth, clientHeight } = wrapper
+      if (clientWidth === 0 || clientHeight === 0) return
+      renderer.setSize(clientWidth, clientHeight, false)
+      const stacked = clientWidth < 900
+      aspectHalf = stacked ? clientWidth / (clientHeight / 2) : clientWidth / 2 / clientHeight
+      sideCamera.aspect = aspectHalf
+      frontCamera.aspect = aspectHalf
+      frontCamera.updateProjectionMatrix()
+    }
+
+    const resizeObserver = new ResizeObserver(resize)
+    resizeObserver.observe(wrapper)
+    resize()
+
+    function render(now) {
+      if (stopped) return
+      const { pointRef: pRef, activeEngine: engine, loadout: currentLoadout, startRange: fallbackRange } =
+        propsRef.current
+      const p = pRef.current ?? { range: fallbackRange, speed: 0, thrust: 0 }
+
+      ship.group.position.x = -p.range
+      updateSideFraming(sideCamera, Math.max(p.range, 2), aspectHalf)
+      updateFrontPosition(frontCamera, Math.max(p.range, 0.5))
+
+      const flicker = reducedMotion ? 1 : 0.92 + 0.08 * Math.sin(now / 90)
+      const ratio = Math.min(1, Math.abs(p.thrust) / (currentLoadout[engine ?? 'aft']?.maxThrust || 1)) * flicker
+      ship.setThrust(engine === 'fore' ? ratio : 0, engine === 'aft' ? ratio : 0)
+
+      if (scaleBarRef.current) {
+        const step = scaleBarStep(Math.max(p.range, 2))
+        scaleBarRef.current.textContent = `${step < 1 ? step.toFixed(1) : step.toFixed(0)} m / tick`
+      }
+
+      const { clientWidth, clientHeight } = wrapper
+      const stacked = clientWidth < 900
+      renderer.setScissorTest(true)
+      if (stacked) {
+        const h = Math.floor(clientHeight / 2)
+        renderer.setViewport(0, clientHeight - h, clientWidth, h)
+        renderer.setScissor(0, clientHeight - h, clientWidth, h)
+        renderer.render(scene, sideCamera)
+        renderer.setViewport(0, 0, clientWidth, clientHeight - h)
+        renderer.setScissor(0, 0, clientWidth, clientHeight - h)
+        renderer.render(scene, frontCamera)
+      } else {
+        const w = Math.floor(clientWidth / 2)
+        renderer.setViewport(0, 0, w, clientHeight)
+        renderer.setScissor(0, 0, w, clientHeight)
+        renderer.render(scene, sideCamera)
+        renderer.setViewport(w, 0, clientWidth - w, clientHeight)
+        renderer.setScissor(w, 0, clientWidth - w, clientHeight)
+        renderer.render(scene, frontCamera)
+      }
+
+      frameId = requestAnimationFrame(render)
+    }
+    frameId = requestAnimationFrame(render)
+
+    return () => {
+      stopped = true
+      cancelAnimationFrame(frameId)
+      resizeObserver.disconnect()
+      dispose()
+      renderer.dispose()
+    }
+  }, [])
+
+  return (
+    <div className="view-canvas" ref={wrapperRef}>
+      <canvas ref={canvasRef} aria-hidden="true" />
+      <span className="view-canvas__label view-canvas__label--side">Side view</span>
+      <span className="view-canvas__label view-canvas__label--front">Front view</span>
+      <span className="view-canvas__crosshair" />
+      <span className="view-canvas__rate">{isPlaying ? `\u00d7${rate.toFixed(0)}` : 'Ready'}</span>
+      <span className="view-canvas__scale" ref={scaleBarRef} />
+    </div>
+  )
+}

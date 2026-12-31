@@ -1,0 +1,121 @@
+/**
+ * @file Level data. All ships have a 900 kg dry mass.
+ */
+
+/**
+ * @typedef {Object} Level
+ * @property {number} id
+ * @property {string} name
+ * @property {number} range Starting distance to the port, metres.
+ * @property {number} closingSpeed Starting closing speed, m/s.
+ * @property {number} fuel Starting fuel, kg.
+ * @property {number} cargo Cargo mass, kg.
+ * @property {string} foreEngine Key into ENGINES.
+ * @property {string} aftEngine Key into ENGINES.
+ * @property {string} lesson
+ * @property {number} parTime Target mission time for full punctuality score, seconds.
+ */
+
+const DRY_MASS = 900
+
+/** @type {Level[]} */
+export const LEVELS = [
+  {
+    id: 1,
+    name: 'First Contact',
+    range: 100,
+    closingSpeed: 1.0,
+    fuel: 100,
+    cargo: 0,
+    foreEngine: 'puffer',
+    aftEngine: 'puffer',
+    lesson: 'Brake and coast',
+    parTime: 150,
+  },
+  {
+    id: 2,
+    name: 'Hot Approach',
+    range: 200,
+    closingSpeed: 3.0,
+    fuel: 100,
+    cargo: 0,
+    foreEngine: 'puffer',
+    aftEngine: 'puffer',
+    lesson: 'Stopping distance',
+    parTime: 110,
+  },
+  {
+    id: 3,
+    name: 'Thin Tank',
+    range: 150,
+    closingSpeed: 1.5,
+    fuel: 2.2,
+    cargo: 0,
+    foreEngine: 'puffer',
+    aftEngine: 'puffer',
+    lesson: 'Fuel budget',
+    parTime: 140,
+  },
+  {
+    id: 4,
+    name: 'Heavy Load',
+    range: 150,
+    closingSpeed: 1.5,
+    fuel: 100,
+    cargo: 1500,
+    foreEngine: 'puffer',
+    aftEngine: 'puffer',
+    lesson: 'Mass matters',
+    parTime: 170,
+  },
+  {
+    id: 5,
+    name: 'Kick in the Back',
+    range: 200,
+    closingSpeed: 2.0,
+    fuel: 80,
+    cargo: 0,
+    foreEngine: 'mule',
+    aftEngine: 'mule',
+    lesson: 'Spool-up lag',
+    parTime: 130,
+  },
+  {
+    id: 6,
+    name: 'Patience',
+    range: 150,
+    closingSpeed: 1.0,
+    fuel: 10,
+    cargo: 0,
+    foreEngine: 'whisper',
+    aftEngine: 'whisper',
+    lesson: 'Plan far ahead',
+    parTime: 240,
+  },
+  {
+    id: 7,
+    name: 'Brute Force',
+    range: 150,
+    closingSpeed: 2.0,
+    fuel: 60,
+    cargo: 0,
+    foreEngine: 'brute',
+    aftEngine: 'brute',
+    lesson: 'Tiny burns',
+    parTime: 120,
+  },
+  {
+    id: 8,
+    name: 'Mixed Bag',
+    range: 250,
+    closingSpeed: 2.5,
+    fuel: 40,
+    cargo: 500,
+    foreEngine: 'mule',
+    aftEngine: 'puffer',
+    lesson: 'Choose the right tool',
+    parTime: 160,
+  },
+]
+
+export { DRY_MASS }

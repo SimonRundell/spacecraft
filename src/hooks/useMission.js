@@ -1,0 +1,125 @@
+/**
+ * @file Mission state: the ship, the flight log and the outcome, driven by a reducer.
+ * Holds no playback timing; that is usePlayback's job.
+ */
+
+import { useCallback, useMemo, useReducer } from 'react'
+import { runCommand } from '../sim/physics.js'
+import { ENGINES } from '../data/engines.js'
+
+/**
+ * @param {import('../data/levels.js').Level} level
+ * @returns {import('../sim/physics.js').ShipState}
+ */
+function initialShipState(level) {
+  return {
+    position: [-level.range, 0, 0],
+    velocity: [level.closingSpeed, 0, 0],
+    dryMass: 900,
+    cargoMass: level.cargo,
+    fuelMass: level.fuel,
+    time: 0,
+  }
+}
+
+/**
+ * @param {import('../data/levels.js').Level} level
+ * @returns {{fore: import('../sim/physics.js').Engine, aft: import('../sim/physics.js').Engine}}
+ */
+function loadoutFor(level) {
+  return { fore: ENGINES[level.foreEngine], aft: ENGINES[level.aftEngine] }
+}
+
+/**
+ * @param {import('../data/levels.js').Level} level
+ */
+function initialMissionState(level) {
+  return {
+    level,
+    loadout: loadoutFor(level),
+    ship: initialShipState(level),
+    log: [],
+    burns: 0,
+    bounces: 0,
+    event: null,
+    pendingRun: null,
+  }
+}
+
+function reducer(state, action) {
+  switch (action.type) {
+    case 'RETRY':
+      return initialMissionState(state.level)
+    case 'QUEUE_RUN':
+      return { ...state, pendingRun: { command: action.command, result: action.result } }
+    case 'COMMIT_RUN': {
+      if (!state.pendingRun) return state
+      const { command, result } = state.pendingRun
+      const entry = {
+        id: state.log.length,
+        command,
+        event: result.event,
+        range: -result.finalState.position[0],
+        speed: result.finalState.velocity[0],
+        fuelMass: result.finalState.fuelMass,
+        time: result.finalState.time,
+      }
+      return {
+        ...state,
+        ship: result.finalState,
+        log: [...state.log, entry],
+        burns: state.burns + (command.type === 'burn' ? 1 : 0),
+        bounces: state.bounces + (result.event === 'bounce' ? 1 : 0),
+        event: result.event === 'bounce' ? null : result.event,
+        pendingRun: null,
+      }
+    }
+    default:
+      return state
+  }
+}
+
+/**
+ * @param {import('../data/levels.js').Level} level
+ */
+export function useMission(level) {
+  const [state, dispatch] = useReducer(reducer, level, initialMissionState)
+
+  /**
+   * Runs a command against the current ship state and queues the result for
+   * playback, without committing it to mission state yet.
+   * @param {import('../sim/physics.js').Command} command
+   * @returns {import('../sim/physics.js').RunResult}
+   */
+  const fireCommand = useCallback(
+    (command) => {
+      const result = runCommand(state.ship, command, state.loadout, __GAME_CONFIG__)
+      dispatch({ type: 'QUEUE_RUN', command, result })
+      return result
+    },
+    [state.ship, state.loadout],
+  )
+
+  const commitRun = useCallback(() => dispatch({ type: 'COMMIT_RUN' }), [])
+  const retry = useCallback(() => dispatch({ type: 'RETRY' }), [])
+
+  const fuelAtStart = state.level.fuel
+  const range = -state.ship.position[0]
+  const speed = state.ship.velocity[0]
+
+  const isStruggling = useMemo(
+    () => state.event === null && range > 0 && state.ship.fuelMass <= 0 && speed <= 0,
+    [state.event, range, speed, state.ship.fuelMass],
+  )
+
+  return {
+    state,
+    fireCommand,
+    commitRun,
+    retry,
+    fuelAtStart,
+    range,
+    speed,
+    isStruggling,
+  }
+}

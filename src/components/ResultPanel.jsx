@@ -19,6 +19,7 @@ const TITLE = {
  * @param {'docked'|'crash'|'missed'|'tumbled'|'stranded'|'lost'} props.event
  * @param {number} [props.contactSpeed]
  * @param {number} [props.contactLateralOffset] Present when event is 'missed'.
+ * @param {number} [props.contactAlongOffset] Present when event is 'missed', on a level with true orbital motion.
  * @param {number} [props.contactRollRate] Present when event is 'tumbled'.
  * @param {number} [props.stationSpinRate] Present when event is 'tumbled'.
  * @param {{total: number, gentleness: number, fuel: number, economy: number, punctuality: number, penalty: number}} [props.score]
@@ -30,6 +31,7 @@ export function ResultPanel({
   event,
   contactSpeed,
   contactLateralOffset,
+  contactAlongOffset,
   contactRollRate,
   stationSpinRate,
   score,
@@ -58,7 +60,14 @@ export function ResultPanel({
       </h2>
       {contactSpeed !== undefined && <p>Contact speed: {contactSpeed.toFixed(3)} m/s</p>}
       {event === 'missed' && contactLateralOffset !== undefined && (
-        <p>{Math.abs(contactLateralOffset).toFixed(2)} m off the port's centre, the wrong side of the ring.</p>
+        <p>
+          {Math.hypot(contactLateralOffset, contactAlongOffset ?? 0).toFixed(2)} m off the port's centre, the wrong
+          side of the ring
+          {contactAlongOffset !== undefined && Math.abs(contactAlongOffset) > 0.01
+            ? ` (${Math.abs(contactLateralOffset).toFixed(2)} m sideways, ${Math.abs(contactAlongOffset).toFixed(2)} m along-track)`
+            : ''}
+          .
+        </p>
       )}
       {event === 'tumbled' && contactRollRate !== undefined && stationSpinRate !== undefined && (
         <p>

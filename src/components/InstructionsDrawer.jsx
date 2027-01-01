@@ -82,6 +82,15 @@ export function InstructionsDrawer({ open, onClose, returnFocusRef }) {
           stop firing a roll thruster your spin rate holds steady, the same Newton's first law as coasting along
           the approach axis, so spin up, let it settle, then make your final approach.
         </p>
+        <p>
+          On the furthest-out missions you are far enough from the station that its own orbit starts to matter.
+          Coasting no longer holds your speed and position steady forever: even with every engine off, the ship
+          quietly drifts sideways along the station's direction of travel, an effect of genuinely orbiting together
+          rather than simply floating in open space. Two more buttons appear, <strong>Along</strong> and{' '}
+          <strong>Against</strong>, to push with or against that drift; an <strong>along-track offset</strong>{' '}
+          readout shows how far off that axis you have wandered. Cancel it early, the same as the lateral offset on
+          a drifting-station mission, rather than leaving a big correction for the final approach.
+        </p>
       </section>
 
       <section>

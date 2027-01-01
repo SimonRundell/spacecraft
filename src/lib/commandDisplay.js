@@ -3,7 +3,16 @@
  * log and the flight plan queue.
  */
 
-export const ENGINE_LABEL = { fore: 'Fore', aft: 'Aft', left: 'Left', right: 'Right', cw: 'CW', ccw: 'CCW' }
+export const ENGINE_LABEL = {
+  fore: 'Fore',
+  aft: 'Aft',
+  left: 'Left',
+  right: 'Right',
+  cw: 'CW',
+  ccw: 'CCW',
+  along: 'Along',
+  against: 'Against',
+}
 
 /**
  * @param {import('../sim/physics.js').Command} command

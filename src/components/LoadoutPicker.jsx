@@ -1,8 +1,9 @@
 /**
  * @file Pre-launch engine choice for level 3 on: pick which owned engine
- * sits at each mount the level has (fore and aft always; left and right too,
- * on levels with lateral drift), instead of the level fixing them. Defaults
- * to the level's own suggested engine at each mount where it is owned.
+ * sits at each mount the level has (fore and aft always; left and right on
+ * levels with lateral drift; along and against on levels with true orbital
+ * motion), instead of the level fixing them. Defaults to the level's own
+ * suggested engine at each mount where it is owned.
  */
 
 import { useId, useState } from 'react'
@@ -55,15 +56,18 @@ function MountPicker({ label, ownedKeys, value, onChange }) {
  * @param {import('../data/levels.js').Level} props.level
  * @param {string[]} props.ownedEngines
  * @param {() => void} props.onClose
- * @param {(loadout: {foreEngine: string, aftEngine: string, leftEngine?: string, rightEngine?: string}) => void} props.onLaunch
+ * @param {(loadout: {foreEngine: string, aftEngine: string, leftEngine?: string, rightEngine?: string, alongEngine?: string, againstEngine?: string}) => void} props.onLaunch
  * @param {{current: HTMLElement|null}} [props.returnFocusRef]
  */
 export function LoadoutPicker({ level, ownedEngines, onClose, onLaunch, returnFocusRef }) {
   const hasLateral = Boolean(level.leftEngine && level.rightEngine)
+  const hasOrbital = Boolean(level.alongEngine && level.againstEngine)
   const [fore, setFore] = useState(() => defaultChoice(ownedEngines, level.foreEngine))
   const [aft, setAft] = useState(() => defaultChoice(ownedEngines, level.aftEngine))
   const [left, setLeft] = useState(() => defaultChoice(ownedEngines, level.leftEngine ?? 'puffer'))
   const [right, setRight] = useState(() => defaultChoice(ownedEngines, level.rightEngine ?? 'puffer'))
+  const [along, setAlong] = useState(() => defaultChoice(ownedEngines, level.alongEngine ?? 'puffer'))
+  const [against, setAgainst] = useState(() => defaultChoice(ownedEngines, level.againstEngine ?? 'puffer'))
 
   const ownedKeys = Object.keys(ENGINES).filter((key) => ownedEngines.includes(key))
 
@@ -72,6 +76,7 @@ export function LoadoutPicker({ level, ownedEngines, onClose, onLaunch, returnFo
       foreEngine: fore,
       aftEngine: aft,
       ...(hasLateral ? { leftEngine: left, rightEngine: right } : {}),
+      ...(hasOrbital ? { alongEngine: along, againstEngine: against } : {}),
     })
   }
 
@@ -88,6 +93,12 @@ export function LoadoutPicker({ level, ownedEngines, onClose, onLaunch, returnFo
         <>
           <MountPicker label="Left thruster" ownedKeys={ownedKeys} value={left} onChange={setLeft} />
           <MountPicker label="Right thruster" ownedKeys={ownedKeys} value={right} onChange={setRight} />
+        </>
+      )}
+      {hasOrbital && (
+        <>
+          <MountPicker label="Along (with the orbit)" ownedKeys={ownedKeys} value={along} onChange={setAlong} />
+          <MountPicker label="Against (against the orbit)" ownedKeys={ownedKeys} value={against} onChange={setAgainst} />
         </>
       )}
 

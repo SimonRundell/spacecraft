@@ -28,13 +28,14 @@ export function createFrontCamera(aspect) {
  * @param {THREE.PerspectiveCamera} camera
  * @param {number} range Current distance to the port, metres.
  * @param {number} [lateralOffset] The ship's sideways distance from the port's centre, metres.
+ * @param {number} [alongOffset] The ship's along-track distance from the port, metres. Only nonzero on levels with true orbital motion.
  */
-export function updateFrontPosition(camera, range, lateralOffset = 0) {
+export function updateFrontPosition(camera, range, lateralOffset = 0, alongOffset = 0) {
   const offset = Math.min(NOSE_OFFSET, range * 0.9)
   const camX = -range + offset
-  camera.position.set(camX, 0, lateralOffset)
+  camera.position.set(camX, alongOffset, lateralOffset)
   // Look straight ahead, parallel to the approach axis, not at the port: when
-  // the ship drifts sideways the port should drift off the crosshair, not
-  // stay locked to it.
-  camera.lookAt(camX + 100, 0, lateralOffset)
+  // the ship drifts sideways or along-track the port should drift off the
+  // crosshair, not stay locked to it.
+  camera.lookAt(camX + 100, alongOffset, lateralOffset)
 }

@@ -108,6 +108,7 @@ function Mission({ level, recordResult, onExit, onNext }) {
     range: mission.range,
     speed: mission.speed,
     lateralOffset: mission.lateralOffset,
+    alongOffset: mission.alongOffset,
     rollAngle: mission.state.ship.rollAngle,
     rollRate: mission.rollRate,
     fuelMass: mission.state.ship.fuelMass,
@@ -122,8 +123,10 @@ function Mission({ level, recordResult, onExit, onNext }) {
         range={point.range}
         speed={point.speed}
         lateralOffset={point.lateralOffset}
+        alongOffset={point.alongOffset}
         portRadius={__GAME_CONFIG__.docking.portRadius}
         hasLateralThrusters={mission.hasLateralThrusters}
+        hasOrbitalMotion={mission.hasOrbitalMotion}
         rollRate={point.rollRate}
         stationSpinRate={mission.stationSpinRate}
         spinTolerance={__GAME_CONFIG__.docking.spinTolerance}
@@ -164,6 +167,8 @@ function Mission({ level, recordResult, onExit, onNext }) {
           rightEngine={mission.state.loadout.right}
           cwEngine={mission.state.loadout.cw}
           ccwEngine={mission.state.loadout.ccw}
+          alongEngine={mission.state.loadout.along}
+          againstEngine={mission.state.loadout.against}
           plan={plan}
           onAdd={handleAddToPlan}
           onRemove={handleRemoveFromPlan}
@@ -179,6 +184,8 @@ function Mission({ level, recordResult, onExit, onNext }) {
           rightEngine={mission.state.loadout.right}
           cwEngine={mission.state.loadout.cw}
           ccwEngine={mission.state.loadout.ccw}
+          alongEngine={mission.state.loadout.along}
+          againstEngine={mission.state.loadout.against}
           disabled={playback.isPlaying || finished}
           onFire={handleFire}
         />
@@ -194,6 +201,7 @@ function Mission({ level, recordResult, onExit, onNext }) {
           event={mission.state.event}
           contactSpeed={Math.abs(mission.state.ship.velocity[0])}
           contactLateralOffset={mission.state.ship.position[2]}
+          contactAlongOffset={mission.state.ship.position[1]}
           contactRollRate={mission.state.ship.rollRate}
           stationSpinRate={mission.stationSpinRate}
           score={score}
@@ -297,7 +305,7 @@ export default function App() {
         <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noreferrer">
           <img src="/CC_BY_NC_SA.png" alt="Creative Commons Attribution-NonCommercial-ShareAlike 4.0" />
         </a>
-        <span>Soft Dock is released under CC BY-NC-SA 4.0.</span>
+        <span>Soft Dock was created by Simon Rundell and is released under CC BY-NC-SA 4.0.</span>
       </footer>
       </div>
       <InstructionsDrawer open={helpOpen} onClose={() => setHelpOpen(false)} returnFocusRef={helpButtonRef} />

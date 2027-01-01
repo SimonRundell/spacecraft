@@ -16,6 +16,8 @@ function initialShipState(level) {
   return {
     position: [-level.range, 0, level.lateralOffset ?? 0],
     velocity: [level.closingSpeed, 0, level.lateralVelocity ?? 0],
+    // The middle slot is the along-track axis: always 0 on a level with no
+    // orbital rate, exactly as it has always implicitly been.
     rollAngle: 0,
     rollRate: 0,
     dryMass: 900,
@@ -33,6 +35,8 @@ function loadoutFor(level) {
   const loadout = { fore: ENGINES[level.foreEngine], aft: ENGINES[level.aftEngine] }
   if (level.leftEngine) loadout.left = ENGINES[level.leftEngine]
   if (level.rightEngine) loadout.right = ENGINES[level.rightEngine]
+  if (level.alongEngine) loadout.along = ENGINES[level.alongEngine]
+  if (level.againstEngine) loadout.against = ENGINES[level.againstEngine]
   if (level.stationSpinRate !== undefined) {
     loadout.cw = RCS_ENGINE
     loadout.ccw = RCS_ENGINE
@@ -73,9 +77,12 @@ function reducer(state, action) {
         speed: result.finalState.velocity[0],
         lateralOffset: result.finalState.position[2],
         lateralSpeed: result.finalState.velocity[2],
+        alongOffset: result.finalState.position[1],
+        alongSpeed: result.finalState.velocity[1],
         rollRate: result.finalState.rollRate,
         contactSpeed: result.contactSpeed,
         contactLateralOffset: result.contactLateralOffset,
+        contactAlongOffset: result.contactAlongOffset,
         fuelMass: result.finalState.fuelMass,
         time: result.finalState.time,
       }
@@ -108,19 +115,20 @@ export function useMission(level) {
    */
   const hasStickyValves = state.level.id >= FLIGHT_NOISE_FROM_LEVEL
   const stationSpinRate = state.level.stationSpinRate
+  const orbitalRate = state.level.orbitalRate
 
   const fireCommand = useCallback(
     (command) => {
       const config = {
         ...__GAME_CONFIG__,
-        docking: { ...__GAME_CONFIG__.docking, stationSpinRate },
+        docking: { ...__GAME_CONFIG__.docking, stationSpinRate, orbitalRate },
         noise: hasStickyValves ? __GAME_CONFIG__.noise : undefined,
       }
       const result = runCommand(state.ship, command, state.loadout, config)
       dispatch({ type: 'QUEUE_RUN', command, result })
       return result
     },
-    [state.ship, state.loadout, hasStickyValves, stationSpinRate],
+    [state.ship, state.loadout, hasStickyValves, stationSpinRate, orbitalRate],
   )
 
   const commitRun = useCallback(() => dispatch({ type: 'COMMIT_RUN' }), [])
@@ -131,8 +139,11 @@ export function useMission(level) {
   const speed = state.ship.velocity[0]
   const lateralOffset = state.ship.position[2]
   const lateralSpeed = state.ship.velocity[2]
+  const alongOffset = state.ship.position[1]
+  const alongSpeed = state.ship.velocity[1]
   const hasLateralThrusters = Boolean(state.loadout.left)
   const hasRotatingStation = Boolean(state.loadout.cw)
+  const hasOrbitalMotion = Boolean(state.loadout.along)
   const rollRate = state.ship.rollRate
   const hasSensorNoise = hasStickyValves
 
@@ -151,8 +162,11 @@ export function useMission(level) {
     speed,
     lateralOffset,
     lateralSpeed,
+    alongOffset,
+    alongSpeed,
     hasLateralThrusters,
     hasRotatingStation,
+    hasOrbitalMotion,
     stationSpinRate,
     rollRate,
     hasSensorNoise,

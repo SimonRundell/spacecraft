@@ -11,8 +11,10 @@ import { sensorNoise } from '../lib/sensorNoise.js'
  * @param {number} props.range Metres.
  * @param {number} props.speed Closing speed, m/s. Positive closes on the port.
  * @param {number} [props.lateralOffset] Metres, sideways from the port's centre. Only on levels with lateral thrusters.
- * @param {number} [props.portRadius] Metres; beyond this lateral offset, contact misses the port.
+ * @param {number} [props.alongOffset] Metres, along-track from the port. Only on levels with true orbital motion.
+ * @param {number} [props.portRadius] Metres; beyond this combined offset, contact misses the port.
  * @param {boolean} [props.hasLateralThrusters]
+ * @param {boolean} [props.hasOrbitalMotion]
  * @param {number} [props.rollRate] Radians/second, the ship's own roll rate. Only on levels with a rotating station.
  * @param {number} [props.stationSpinRate] Radians/second; the target the roll rate must match at contact.
  * @param {number} [props.spinTolerance] Radians/second; the allowed gap between the two.
@@ -30,8 +32,10 @@ export function Hud({
   range,
   speed,
   lateralOffset,
+  alongOffset,
   portRadius,
   hasLateralThrusters,
+  hasOrbitalMotion,
   rollRate,
   stationSpinRate,
   spinTolerance,
@@ -49,12 +53,16 @@ export function Hud({
   const shownLateralOffset = hasSensorNoise
     ? lateralOffset + sensorNoise(time * 2.11, noise.sensorRangeJitter * 0.1)
     : lateralOffset
+  const shownAlongOffset = hasSensorNoise
+    ? alongOffset + sensorNoise(time * 3.29, noise.sensorRangeJitter * 0.1)
+    : alongOffset
   const readingPrefix = hasSensorNoise ? '\u2248 ' : ''
   // Warnings read off the same (possibly noisy) displayed values as the
   // player sees, not the exact ground truth: the instrument cannot be
   // trusted to the last digit for the number or for the warning either.
   const isHot = shownRange < 10 && Math.abs(shownSpeed) > safeSpeed
-  const isOffCentre = hasLateralThrusters && Math.abs(shownLateralOffset) > portRadius
+  const offDistance = Math.hypot(hasLateralThrusters ? shownLateralOffset : 0, hasOrbitalMotion ? shownAlongOffset : 0)
+  const isOffCentre = (hasLateralThrusters || hasOrbitalMotion) && offDistance > portRadius
   const isSpinMismatched = hasRotatingStation && Math.abs(rollRate - stationSpinRate) > spinTolerance
   const timeToContact = shownSpeed > 0 ? shownRange / shownSpeed : null
   return (
@@ -83,6 +91,15 @@ export function Hud({
           <span className={`hud__value${isOffCentre ? ' hud__value--warning' : ''}`}>
             {readingPrefix}
             {shownLateralOffset.toFixed(2)} m{isOffCentre ? ' off the port' : ''}
+          </span>
+        </div>
+      )}
+      {hasOrbitalMotion && (
+        <div className="hud__item">
+          <span className="hud__label">Along-track offset</span>
+          <span className={`hud__value${isOffCentre ? ' hud__value--warning' : ''}`}>
+            {readingPrefix}
+            {shownAlongOffset.toFixed(2)} m{isOffCentre ? ' off the port' : ''}
           </span>
         </div>
       )}

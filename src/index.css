@@ -236,6 +236,15 @@ a {
   height: 100%;
 }
 
+.view-canvas--fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6);
+  text-align: center;
+  color: var(--colour-text-muted);
+}
+
 /* Two overlay panes on top of the single canvas, matching its scissor split
    exactly, so each view reads as its own panel: a tinted wash, a dividing
    line, and a label anchored to that pane rather than a corner of the whole. */

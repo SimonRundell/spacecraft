@@ -17,6 +17,8 @@ import { describeCommand, ENGINE_LABEL } from '../lib/commandDisplay.js'
  * @param {(import('../sim/physics.js').Engine & {name: string})|undefined} props.rightEngine
  * @param {(import('../sim/physics.js').Engine & {name: string})|undefined} props.cwEngine Present on levels with a rotating station.
  * @param {(import('../sim/physics.js').Engine & {name: string})|undefined} props.ccwEngine Present on levels with a rotating station.
+ * @param {(import('../sim/physics.js').Engine & {name: string})|undefined} props.alongEngine Present on levels with true orbital motion.
+ * @param {(import('../sim/physics.js').Engine & {name: string})|undefined} props.againstEngine Present on levels with true orbital motion.
  * @param {Array<{id: number, command: import('../sim/physics.js').Command}>} props.plan
  * @param {(command: import('../sim/physics.js').Command) => void} props.onAdd
  * @param {(id: number) => void} props.onRemove
@@ -31,6 +33,8 @@ export function FlightPlanner({
   rightEngine,
   cwEngine,
   ccwEngine,
+  alongEngine,
+  againstEngine,
   plan,
   onAdd,
   onRemove,
@@ -52,6 +56,8 @@ export function FlightPlanner({
     right: rightEngine,
     cw: cwEngine,
     ccw: ccwEngine,
+    along: alongEngine,
+    against: againstEngine,
   }
   const engine = engines[engineKey]
 
@@ -81,7 +87,7 @@ export function FlightPlanner({
             Engine <span className="field__label-detail">({engine.name})</span>
           </span>
           <div className="engine-toggle" role="group" aria-labelledby="plan-engine-label">
-            {['fore', 'aft', 'left', 'right', 'cw', 'ccw']
+            {['fore', 'aft', 'left', 'right', 'cw', 'ccw', 'along', 'against']
               .filter((key) => engines[key])
               .map((key) => (
                 <button

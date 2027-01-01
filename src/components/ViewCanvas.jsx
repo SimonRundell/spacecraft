@@ -4,7 +4,7 @@
  * React never re-renders for this animation.
  */
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { createScene } from '../scene/createScene.js'
 import { createSideCamera, updateSideFraming, scaleBarStep } from '../scene/sideView.js'
@@ -12,8 +12,8 @@ import { createFrontCamera, updateFrontPosition } from '../scene/frontView.js'
 
 /**
  * @param {Object} props
- * @param {{current: {range: number, speed: number, lateralOffset: number, rollAngle: number, thrust: number, time: number}}} props.pointRef Playback position, updated every frame.
- * @param {'fore'|'aft'|'left'|'right'|'cw'|'ccw'|null} props.activeEngine Which engine the current/last command used.
+ * @param {{current: {range: number, speed: number, lateralOffset: number, alongOffset: number, rollAngle: number, thrust: number, time: number}}} props.pointRef Playback position, updated every frame.
+ * @param {'fore'|'aft'|'left'|'right'|'cw'|'ccw'|'along'|'against'|null} props.activeEngine Which engine the current/last command used.
  * @param {import('../sim/physics.js').Loadout} props.loadout
  * @param {number} props.startRange The level's starting range, for the initial camera framing.
  * @param {number} [props.stationSpinRate] Radians/second; 0 on levels without a rotating station.
@@ -25,6 +25,7 @@ export function ViewCanvas({ pointRef, activeEngine, loadout, startRange, statio
   const canvasRef = useRef(null)
   const scaleBarRef = useRef(null)
   const propsRef = useRef({ pointRef, activeEngine, loadout, startRange, stationSpinRate })
+  const [renderFailed, setRenderFailed] = useState(false)
   useEffect(() => {
     propsRef.current = { pointRef, activeEngine, loadout, startRange, stationSpinRate }
   })
@@ -32,7 +33,14 @@ export function ViewCanvas({ pointRef, activeEngine, loadout, startRange, statio
   useEffect(() => {
     const canvas = canvasRef.current
     const wrapper = wrapperRef.current
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true })
+    let renderer
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true })
+    } catch (err) {
+      console.warn('ViewCanvas: could not create a WebGL context, falling back to text readouts.', err)
+      setRenderFailed(true)
+      return undefined
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
 
     const { scene, ship, station, dispose } = createScene()
@@ -72,11 +80,12 @@ export function ViewCanvas({ pointRef, activeEngine, loadout, startRange, statio
       const p = pRef.current ?? { range: fallbackRange, speed: 0, lateralOffset: 0, rollAngle: 0, thrust: 0, time: 0 }
 
       ship.group.position.x = -p.range
+      ship.group.position.y = p.alongOffset ?? 0
       ship.group.position.z = p.lateralOffset ?? 0
       ship.group.rotation.x = p.rollAngle ?? 0
       station.group.rotation.x = spinRate * (p.time ?? 0)
       updateSideFraming(sideCamera, Math.max(p.range, 2), aspectHalf)
-      updateFrontPosition(frontCamera, Math.max(p.range, 0.5), p.lateralOffset ?? 0)
+      updateFrontPosition(frontCamera, Math.max(p.range, 0.5), p.lateralOffset ?? 0, p.alongOffset ?? 0)
 
       const flicker = reducedMotion ? 1 : 0.92 + 0.08 * Math.sin(now / 90)
       const ratio = Math.min(1, Math.abs(p.thrust) / (currentLoadout[engine ?? 'aft']?.maxThrust || 1)) * flicker
@@ -125,6 +134,17 @@ export function ViewCanvas({ pointRef, activeEngine, loadout, startRange, statio
       renderer.dispose()
     }
   }, [])
+
+  if (renderFailed) {
+    return (
+      <div className="view-canvas view-canvas--fallback" ref={wrapperRef}>
+        <p>
+          This browser could not create a 3D view. The HUD above and the flight log below still show every reading,
+          so you can fly by the numbers.
+        </p>
+      </div>
+    )
+  }
 
   return (
     <div className="view-canvas" ref={wrapperRef}>

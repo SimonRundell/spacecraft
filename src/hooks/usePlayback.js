@@ -17,6 +17,8 @@ const HUD_UPDATE_INTERVAL_MS = 50
  * @property {number} speed
  * @property {number} lateralOffset
  * @property {number} lateralSpeed
+ * @property {number} alongOffset
+ * @property {number} alongSpeed
  * @property {number} rollAngle
  * @property {number} rollRate
  * @property {number} fuelMass
@@ -48,6 +50,8 @@ function sampleAt(samples, missionTime, cursor) {
     speed: a.speed + (b.speed - a.speed) * frac,
     lateralOffset: a.lateralOffset + (b.lateralOffset - a.lateralOffset) * frac,
     lateralSpeed: a.lateralSpeed + (b.lateralSpeed - a.lateralSpeed) * frac,
+    alongOffset: a.alongOffset + (b.alongOffset - a.alongOffset) * frac,
+    alongSpeed: a.alongSpeed + (b.alongSpeed - a.alongSpeed) * frac,
     rollAngle: a.rollAngle + (b.rollAngle - a.rollAngle) * frac,
     rollRate: a.rollRate + (b.rollRate - a.rollRate) * frac,
     fuelMass: a.fuelMass + (b.fuelMass - a.fuelMass) * frac,

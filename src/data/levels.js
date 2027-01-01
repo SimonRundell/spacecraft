@@ -17,6 +17,11 @@
  * @property {number} [lateralOffset] Starting sideways distance from the port's centre, metres. Default 0.
  * @property {number} [lateralVelocity] Starting sideways speed, m/s. Default 0.
  * @property {number} [stationSpinRate] Radians/second. Present on levels with a rotating station; the ship's own roll rate must match it within a tolerance at contact.
+ * @property {string} [alongEngine] Key into ENGINES. Present on levels with true orbital motion.
+ * @property {string} [againstEngine] Key into ENGINES. Present on levels with true orbital motion.
+ * @property {number} [orbitalRate] Radians/second. Present on levels with true relative orbital motion (the
+ *   Clohessy-Wiltshire equations); couples the approach and along-track axes, and turns coasting from "holds
+ *   forever" into a genuine orbital drift. Default 0.
  * @property {string} lesson
  * @property {number} parTime Target mission time for full punctuality score, seconds.
  */
@@ -164,6 +169,21 @@ export const LEVELS = [
     aftEngine: 'puffer',
     stationSpinRate: 0.05,
     lesson: "Match the station's spin before you touch down",
+    parTime: 300,
+  },
+  {
+    id: 12,
+    name: 'Orbital Drift',
+    range: 200,
+    closingSpeed: 1.0,
+    fuel: 80,
+    cargo: 0,
+    foreEngine: 'puffer',
+    aftEngine: 'puffer',
+    alongEngine: 'puffer',
+    againstEngine: 'puffer',
+    orbitalRate: 0.00003,
+    lesson: 'Even a straight coast drifts now',
     parTime: 300,
   },
 ]

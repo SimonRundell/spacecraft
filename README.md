@@ -16,6 +16,8 @@ The engine shop shows each engine as a small rotating 3D model rather than a sti
 
 From level 11 on, a handful of stations are genuinely spinning. Two more buttons, **CW** and **CCW**, fire a small roll thruster that spins your own ship up or down to match, a third physics axis independent of range and lateral position. Touch down with your roll rate more than a small tolerance away from the station's and the docking collar can't take the shear: a new outcome, **tumbled**, whatever your closing speed was.
 
+From level 12 on, you're far enough out that the station's own orbit genuinely matters. Coasting no longer holds your speed and position steady forever: the ship quietly drifts along-track even with every engine off, the Clohessy-Wiltshire equations of relative orbital motion at work rather than simple straight-line physics. Two more buttons, **Along** and **Against**, push with or against that drift, and an along-track offset readout shows how far you've wandered; miss the port on either axis, or both together, and you get the same **missed** outcome as a lateral miss.
+
 See [DESIGN.md](DESIGN.md) for the full design document, and [PROGRESS.md](PROGRESS.md) for the version-by-version changelog.
 
 ## The physics, in more depth
@@ -76,6 +78,19 @@ Contact speed is compared against two thresholds from `.config.json` (`docking.s
 | above | Crash |
 
 A bounce is not just "try again": it is modelled as an inelastic collision. The ship's velocity is reflected and scaled by the coefficient of restitution, `docking.restitution` (0.3 by default): `v' = -restitution × v`. Since kinetic energy goes as `v²`, that means only `restitution² ≈ 9%` of the closing kinetic energy survives the bounce; the rest is taken to have gone into flexing the docking collar rather than into a neat, clean rebound. It is a deliberately crude model, there is no structural simulation underneath it, but the number is not arbitrary: it is why a bounce always comes back noticeably slower than it went in, never just reversed.
+
+### Orbital mechanics, from level 12 on
+
+Every level up to 11 treats the approach as a straight line through empty space: no thrust, no change in velocity, forever. That is only true for two bodies sitting still relative to each other. A ship and a station that are genuinely co-orbiting a planet are both in free fall, and free fall at slightly different distances or phases drifts apart on its own, an effect with no everyday equivalent because it only shows up once you are actually orbiting something.
+
+The standard linearisation of this, valid for a ship close to the station compared with the orbit itself, is the Clohessy-Wiltshire (Hill's) equations. With `x` the closing axis, `y` the along-track axis and `n` the station's orbital rate (radians/second):
+
+```
+ẍ − 2n·ẏ − 3n²·x = ax
+ÿ + 2n·ẋ       = ay
+```
+
+`physics.js` adds exactly these two coupling terms to the fore/aft and along/against accelerations. Notice every added term carries a factor of `n`: set `n = 0` and both equations collapse to the plain `ẍ = ax`, `ÿ = ay` used everywhere else, which is why levels 1-11 are provably unaffected rather than merely untested. The `2n·ẋ` term (formally a Coriolis effect) is what makes a pure coast, with zero thrust on either axis, still pick up along-track drift: closing speed alone is enough to feed it. The `3n²·x` term is a tidal effect, a gentle restoring (or, depending on sign, destabilising) pull along the closing axis that depends only on how far out you are, present even with zero closing speed.
 
 ## Stack
 

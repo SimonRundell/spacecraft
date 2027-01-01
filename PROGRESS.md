@@ -1,5 +1,14 @@
 # Progress
 
+## v1.3.0 — Flight plan mode (third of the "later ideas")
+
+Third piece of the post-v1 roadmap. From level 6 on (Patience, the ion engine level that already teaches "plan far ahead"), a **Flight plan mode** toggle sits beside the usual single-fire controls.
+
+- **`src/components/FlightPlanner.jsx`**: the same engine/power/duration and coast fields as `BurnControls`, but "Add burn"/"Add coast" queue a step instead of firing it. The queue is listed below with each step's description and a Remove button, then a single "Run plan" button plays every queued step back in order.
+- Shared the burn-input validation and clamping logic between `BurnControls` and `FlightPlanner` via a new `src/lib/commandInput.js`, and the command-to-text labelling (used by both the flight log and the flight plan queue) via `src/lib/commandDisplay.js`, rather than duplicating either.
+- **`App.jsx`**'s `Mission` component gained a small plan-runner: each queued command fires and plays back through the same `runCommand`/`usePlayback` pipeline as a single command, then automatically moves to the next one, unless that step ends the mission outright (a bounce does not stop the plan; anything else does, and the remaining queue is cleared).
+- Found, while testing this, that the running dev server's `__GAME_CONFIG__` was stale: Vite's `define` reads `.config.json` once at server start, so the `portRadius` value added for lateral thrusters (v1.2.0) was silently missing from the whole of that session's live preview, crashing the instructions drawer once it started reading it. Not a code bug, but worth recording: a long-running dev server needs restarting after a `.config.json` change, same as any other build-time constant.
+
 ## v1.2.0 — Lateral thrusters (second of the "later ideas")
 
 Second piece of the post-v1 roadmap. Missions can now drift sideways as well as close in range, and a ship can carry left/right thrusters to correct for it.

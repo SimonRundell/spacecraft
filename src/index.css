@@ -470,6 +470,33 @@ a {
   color: var(--colour-accent);
 }
 
+/* --- Flight plan queue --- */
+
+.flight-plan__queue {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.flight-plan__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  font-family: var(--font-code);
+  font-size: var(--text-sm);
+  padding: var(--space-2);
+  background: var(--colour-surface-raised);
+  border-radius: var(--radius-sm);
+}
+
+.flight-plan__item-index {
+  color: var(--colour-text-muted);
+}
+
 /* --- Level select --- */
 
 .shop-button {

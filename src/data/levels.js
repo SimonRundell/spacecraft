@@ -158,3 +158,6 @@ export { DRY_MASS }
 
 /** From this level on, the player picks fore/aft from owned engines instead of the level fixing them. */
 export const CUSTOM_LOADOUT_FROM_LEVEL = 3
+
+/** From this level on (Patience, the plan-far-ahead ion engine level), flight plan mode is available. */
+export const FLIGHT_PLAN_FROM_LEVEL = 6

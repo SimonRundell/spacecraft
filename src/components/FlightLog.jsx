@@ -2,16 +2,7 @@
  * @file Lists each command fired, and the range and speed after it.
  */
 
-/**
- * @param {import('../sim/physics.js').Command} command
- * @returns {string}
- */
-const ENGINE_LABEL = { fore: 'Fore', aft: 'Aft', left: 'Left', right: 'Right' }
-
-function describeCommand(command) {
-  if (command.type === 'coast') return `Coast ${command.duration.toFixed(1)}s`
-  return `${ENGINE_LABEL[command.engine]} burn, ${(command.power * 100).toFixed(0)}% for ${command.duration.toFixed(1)}s`
-}
+import { describeCommand } from '../lib/commandDisplay.js'
 
 const EVENT_LABEL = {
   docked: 'Docked',

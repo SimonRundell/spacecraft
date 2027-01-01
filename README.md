@@ -8,6 +8,8 @@ From level 3 on, an **engine shop** on the level-select screen lets you spend po
 
 From level 9 on, some missions drift sideways as well as closing in range, and a ship can carry **lateral thrusters** (left and right) to correct for it. The front view's crosshair marks dead ahead; touch down too far from the port's centre and you miss it outright, whatever your closing speed.
 
+From level 6 on (Patience, the plan-far-ahead ion engine level), a **flight plan mode** toggle lets you queue up several burns and coasts, review and edit the list, then run the whole plan in one go instead of firing one command at a time.
+
 See [DESIGN.md](DESIGN.md) for the full design document, and [PROGRESS.md](PROGRESS.md) for the version-by-version changelog.
 
 ## The physics, in more depth
@@ -106,10 +108,11 @@ src/
   sim/         physics.js  docking.js  scoring.js  physics.test.js
   data/        engines.js  levels.js
   scene/       createScene.js  ship.js  station.js  sideView.js  frontView.js
-  components/  Hud.jsx  ViewCanvas.jsx  BurnControls.jsx  FlightLog.jsx
-               LevelSelect.jsx  ResultPanel.jsx  Drawer.jsx
+  components/  Hud.jsx  ViewCanvas.jsx  BurnControls.jsx  FlightPlanner.jsx
+               FlightLog.jsx  LevelSelect.jsx  ResultPanel.jsx  Drawer.jsx
                InstructionsDrawer.jsx  EngineShop.jsx  LoadoutPicker.jsx
   hooks/       useMission.js  usePlayback.js  useSaveGame.js
+  lib/         commandInput.js  commandDisplay.js
 ```
 
 ## Licence

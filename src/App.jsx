@@ -5,6 +5,7 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
 import { Hud } from './components/Hud.jsx'
 import { BurnControls } from './components/BurnControls.jsx'
+import { FlightPlanner } from './components/FlightPlanner.jsx'
 import { FlightLog } from './components/FlightLog.jsx'
 import { LevelSelect } from './components/LevelSelect.jsx'
 import { ResultPanel } from './components/ResultPanel.jsx'
@@ -16,7 +17,7 @@ import { useMission } from './hooks/useMission.js'
 import { usePlayback } from './hooks/usePlayback.js'
 import { useSaveGame } from './hooks/useSaveGame.js'
 import { scoreDocking, starsForScore } from './sim/scoring.js'
-import { LEVELS, CUSTOM_LOADOUT_FROM_LEVEL } from './data/levels.js'
+import { LEVELS, CUSTOM_LOADOUT_FROM_LEVEL, FLIGHT_PLAN_FROM_LEVEL } from './data/levels.js'
 import CMFloatAd from './cmFloatAd.jsx'
 
 const DOCKED_LIKE_EVENTS = new Set(['docked', 'crash', 'missed', 'stranded', 'lost'])
@@ -27,15 +28,58 @@ function Mission({ level, recordResult, onExit, onNext }) {
   const playback = usePlayback(__GAME_CONFIG__.playback)
   const [activeEngine, setActiveEngine] = useState(null)
   const [navComputer, setNavComputer] = useState(false)
+  const [planMode, setPlanMode] = useState(false)
+  const [plan, setPlan] = useState([])
+  const [isRunningPlan, setIsRunningPlan] = useState(false)
+  const nextPlanIdRef = useRef(0)
 
-  const handleFire = useCallback(
-    (command) => {
+  const canUsePlanMode = level.id >= FLIGHT_PLAN_FROM_LEVEL
+
+  // Runs one command and plays it back, then calls onDone with its result
+  // once playback finishes, whether fired directly or as one leg of a plan.
+  const runOne = useCallback(
+    (command, onDone) => {
       const result = mission.fireCommand(command)
       setActiveEngine(command.type === 'burn' ? command.engine : null)
-      playback.play(result.samples, () => mission.commitRun())
+      playback.play(result.samples, () => {
+        mission.commitRun()
+        onDone?.(result)
+      })
     },
     [mission, playback],
   )
+
+  const handleFire = useCallback((command) => runOne(command), [runOne])
+
+  const handleAddToPlan = useCallback((command) => {
+    const id = nextPlanIdRef.current++
+    setPlan((prev) => [...prev, { id, command }])
+  }, [])
+
+  const handleRemoveFromPlan = useCallback((id) => {
+    setPlan((prev) => prev.filter((item) => item.id !== id))
+  }, [])
+
+  const handleRunPlan = useCallback(() => {
+    setIsRunningPlan(true)
+    const steps = plan
+    function step(index) {
+      if (index >= steps.length) {
+        setPlan([])
+        setIsRunningPlan(false)
+        return
+      }
+      runOne(steps[index].command, (result) => {
+        if (result.event && result.event !== 'bounce') {
+          setPlan([])
+          setIsRunningPlan(false)
+          return
+        }
+        step(index + 1)
+      })
+    }
+    step(0)
+  }, [plan, runOne])
 
   const nextLevel = LEVELS.find((l) => l.id === level.id + 1) ?? null
   const finished = mission.state.event !== null
@@ -92,14 +136,40 @@ function Mission({ level, recordResult, onExit, onNext }) {
         rate={playback.rate}
         isPlaying={playback.isPlaying}
       />
-      <BurnControls
-        foreEngine={mission.state.loadout.fore}
-        aftEngine={mission.state.loadout.aft}
-        leftEngine={mission.state.loadout.left}
-        rightEngine={mission.state.loadout.right}
-        disabled={playback.isPlaying || finished}
-        onFire={handleFire}
-      />
+      {canUsePlanMode && (
+        <label className="nav-toggle">
+          <input
+            type="checkbox"
+            checked={planMode}
+            onChange={(e) => setPlanMode(e.target.checked)}
+            disabled={playback.isPlaying || isRunningPlan || finished}
+          />
+          <span className="field__label">Flight plan mode</span>
+        </label>
+      )}
+      {planMode && canUsePlanMode ? (
+        <FlightPlanner
+          foreEngine={mission.state.loadout.fore}
+          aftEngine={mission.state.loadout.aft}
+          leftEngine={mission.state.loadout.left}
+          rightEngine={mission.state.loadout.right}
+          plan={plan}
+          onAdd={handleAddToPlan}
+          onRemove={handleRemoveFromPlan}
+          onRun={handleRunPlan}
+          disabled={playback.isPlaying || isRunningPlan || finished}
+          isRunning={isRunningPlan}
+        />
+      ) : (
+        <BurnControls
+          foreEngine={mission.state.loadout.fore}
+          aftEngine={mission.state.loadout.aft}
+          leftEngine={mission.state.loadout.left}
+          rightEngine={mission.state.loadout.right}
+          disabled={playback.isPlaying || finished}
+          onFire={handleFire}
+        />
+      )}
       {playback.isPlaying && (
         <button type="button" className="btn btn--secondary" onClick={playback.skip}>
           Skip
@@ -116,6 +186,8 @@ function Mission({ level, recordResult, onExit, onNext }) {
           onRetry={() => {
             playback.reset()
             setActiveEngine(null)
+            setPlan([])
+            setIsRunningPlan(false)
             mission.retry()
           }}
           onNext={() => (nextLevel ? onNext(nextLevel) : onExit())}

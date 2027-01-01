@@ -6,17 +6,7 @@
 
 import { useState } from 'react'
 import { BURN_DURATION } from '../data/engines.js'
-
-/**
- * @param {string} value
- * @returns {number|null} Parsed non-negative finite number, or null if invalid.
- */
-function parsePositive(value) {
-  if (value.trim() === '') return null
-  const n = Number(value)
-  if (!Number.isFinite(n) || n < 0) return null
-  return n
-}
+import { parsePositive, validateBurnInputs } from '../lib/commandInput.js'
 
 /**
  * @param {Object} props
@@ -38,42 +28,10 @@ export function BurnControls({ foreEngine, aftEngine, leftEngine, rightEngine, d
   const engines = { fore: foreEngine, aft: aftEngine, left: leftEngine, right: rightEngine }
   const engine = engines[engineKey]
 
-  function validateBurn() {
-    const nextErrors = {}
-    const power = parsePositive(powerText)
-    const duration = parsePositive(burnDurationText)
-
-    if (power === null) nextErrors.power = 'Enter a power percentage of 0 or more.'
-    if (duration === null || duration <= 0) nextErrors.burnDuration = 'Enter a burn time greater than 0.'
-
-    let clampedPower = power
-    let note = ''
-    if (power !== null) {
-      const minPercent = engine.minPower * 100
-      if (power < minPercent) {
-        clampedPower = minPercent
-        note = `Clamped up to the engine's minimum, ${minPercent.toFixed(0)}%.`
-      } else if (power > 100) {
-        clampedPower = 100
-        note = "Clamped down to the engine's maximum, 100%."
-      }
-    }
-
-    let clampedDuration = duration
-    if (duration !== null) {
-      if (duration < BURN_DURATION.min) clampedDuration = BURN_DURATION.min
-      if (duration > BURN_DURATION.max) clampedDuration = BURN_DURATION.max
-    }
-
-    setErrors(nextErrors)
-    setPowerClampNote(note)
-
-    if (Object.keys(nextErrors).length > 0) return null
-    return { power: clampedPower / 100, duration: clampedDuration }
-  }
-
   function handleFire() {
-    const parsed = validateBurn()
+    const { errors: nextErrors, clampNote, parsed } = validateBurnInputs(powerText, burnDurationText, engine)
+    setErrors(nextErrors)
+    setPowerClampNote(clampNote)
     if (!parsed) return
     onFire({ type: 'burn', engine: engineKey, power: parsed.power, duration: parsed.duration })
   }

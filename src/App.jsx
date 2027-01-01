@@ -135,8 +135,11 @@ export default function App() {
           />
         ) : (
           <>
+          <div className="app__banner">
+            <img src="/favicon.png" alt="Soft Dock logo" className="app__logo" />
             <h1>Soft Dock</h1>
-            <p className="hud__label">Burn, coast, and bring her in gently.</p>
+            <div className="hud__label">Burn, coast, and bring her in gently.</div>
+            </div>
             <LevelSelect isUnlocked={isUnlocked} bestScores={save.bestScores} onSelect={setCurrentLevel} />
           </>
         )}
@@ -147,7 +150,6 @@ export default function App() {
         </a>
         <span>Soft Dock is released under CC BY-NC-SA 4.0.</span>
       </footer>
-      <CMFloatAd />
     </div>
   )
 }

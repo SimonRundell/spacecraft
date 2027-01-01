@@ -104,6 +104,20 @@ a {
   min-height: 100%;
 }
 
+.app__logo {
+  width: 200px;
+  height: auto;
+}
+
+.app__banner {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  text-align: center;
+}
+
 .app__main {
   flex: 1;
   display: flex;

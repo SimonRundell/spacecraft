@@ -3,6 +3,8 @@
  * time, plus an optional nav computer showing time to contact.
  */
 
+import { sensorNoise } from '../lib/sensorNoise.js'
+
 /**
  * @param {Object} props
  * @param {string} props.levelName
@@ -11,6 +13,8 @@
  * @param {number} [props.lateralOffset] Metres, sideways from the port's centre. Only on levels with lateral thrusters.
  * @param {number} [props.portRadius] Metres; beyond this lateral offset, contact misses the port.
  * @param {boolean} [props.hasLateralThrusters]
+ * @param {boolean} [props.hasSensorNoise] Whether range/speed are shown with a small cosmetic jitter.
+ * @param {{sensorRangeJitter: number, sensorSpeedJitter: number}} [props.noise]
  * @param {number} props.fuelMass Kilograms.
  * @param {number} props.time Mission seconds.
  * @param {number} props.safeSpeed
@@ -24,15 +28,26 @@ export function Hud({
   lateralOffset,
   portRadius,
   hasLateralThrusters,
+  hasSensorNoise,
+  noise,
   fuelMass,
   time,
   safeSpeed,
   navComputer,
   onNavComputerChange,
 }) {
-  const isHot = range < 10 && Math.abs(speed) > safeSpeed
-  const isOffCentre = hasLateralThrusters && Math.abs(lateralOffset) > portRadius
-  const timeToContact = speed > 0 ? range / speed : null
+  const shownRange = hasSensorNoise ? Math.max(0, range + sensorNoise(time, noise.sensorRangeJitter)) : range
+  const shownSpeed = hasSensorNoise ? speed + sensorNoise(time * 1.37, noise.sensorSpeedJitter) : speed
+  const shownLateralOffset = hasSensorNoise
+    ? lateralOffset + sensorNoise(time * 2.11, noise.sensorRangeJitter * 0.1)
+    : lateralOffset
+  const readingPrefix = hasSensorNoise ? '\u2248 ' : ''
+  // Warnings read off the same (possibly noisy) displayed values as the
+  // player sees, not the exact ground truth: the instrument cannot be
+  // trusted to the last digit for the number or for the warning either.
+  const isHot = shownRange < 10 && Math.abs(shownSpeed) > safeSpeed
+  const isOffCentre = hasLateralThrusters && Math.abs(shownLateralOffset) > portRadius
+  const timeToContact = shownSpeed > 0 ? shownRange / shownSpeed : null
   return (
     <div className="hud" role="status" aria-label="Mission readouts">
       <div className="hud__item">
@@ -41,19 +56,24 @@ export function Hud({
       </div>
       <div className="hud__item">
         <span className="hud__label">Range</span>
-        <span className="hud__value">{range.toFixed(2)} m</span>
+        <span className="hud__value">
+          {readingPrefix}
+          {shownRange.toFixed(2)} m
+        </span>
       </div>
       <div className="hud__item">
         <span className="hud__label">Closing speed</span>
         <span className={`hud__value${isHot ? ' hud__value--warning' : ''}`}>
-          {speed.toFixed(3)} m/s{isHot ? ' too fast' : ''}
+          {readingPrefix}
+          {shownSpeed.toFixed(3)} m/s{isHot ? ' too fast' : ''}
         </span>
       </div>
       {hasLateralThrusters && (
         <div className="hud__item">
           <span className="hud__label">Lateral offset</span>
           <span className={`hud__value${isOffCentre ? ' hud__value--warning' : ''}`}>
-            {lateralOffset.toFixed(2)} m{isOffCentre ? ' off the port' : ''}
+            {readingPrefix}
+            {shownLateralOffset.toFixed(2)} m{isOffCentre ? ' off the port' : ''}
           </span>
         </div>
       )}

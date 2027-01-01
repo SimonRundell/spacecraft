@@ -14,6 +14,7 @@ import { Drawer } from './Drawer.jsx'
  */
 export function InstructionsDrawer({ open, onClose, returnFocusRef }) {
   const { safeSpeed, bounceSpeed, portRadius } = __GAME_CONFIG__.docking
+  const { valvePowerJitter, sensorRangeJitter } = __GAME_CONFIG__.noise
 
   return (
     <Drawer open={open} onClose={onClose} returnFocusRef={returnFocusRef} title="How to play">
@@ -55,6 +56,21 @@ export function InstructionsDrawer({ open, onClose, returnFocusRef }) {
           <strong>lateral offset</strong> readout grows, you are sliding off to one side and need to correct it.
           Touch down more than {portRadius.toFixed(1)} m off the port's centre, whatever your closing speed, and
           you miss it altogether rather than dock or bounce.
+        </p>
+        <p>
+          From level 6 on, a <strong>flight plan mode</strong> toggle appears above the controls. Switch it on and
+          instead of firing one command at a time, you queue up several burns and coasts, check the list, remove
+          anything wrong, then press <strong>Run plan</strong> to fly the whole sequence in one go. Useful once a
+          mission's best approach is a long, predictable coast followed by a brake you can plan in advance.
+        </p>
+        <p>
+          From level 7 on, nothing is quite exact any more. <strong>Sticky valves</strong> mean a commanded burn's
+          actual power and length drift by up to about {(valvePowerJitter * 100).toFixed(0)}% from what you asked
+          for, silently, every time, genuinely changing how much the ship speeds up or slows down. <strong>Sensor noise</strong> is different:
+          the range and speed you are shown (marked with a leading {'\u2248'}) wander by up to about{' '}
+          {(sensorRangeJitter * 100).toFixed(0)} cm on range, but only on the display, the real ship is exactly
+          where the physics says it is underneath, and contact and scoring always use the true values. Either way,
+          the lesson is the same: leave yourself more margin than the numbers strictly demand.
         </p>
       </section>
 

@@ -1,5 +1,14 @@
 # Progress
 
+## v1.4.0 — Sticky valves and sensor noise (fourth of the "later ideas")
+
+Fourth piece of the post-v1 roadmap. From level 7 on (Brute Force, already flown as powerful and twitchy), nothing is quite exact any more.
+
+- **Sticky valves**: `runCommand` in `src/sim/physics.js` now takes an optional `rng` (defaulting to `Math.random`, overridable for deterministic tests) and, when `config.noise` is present, perturbs a burn's actual power and length by a configurable percentage (`valvePowerJitter`, `valveDurationJitter` in `.config.json`) before running the real integration. This genuinely changes the outcome and is never surfaced to the player; only coasts are exempt, since there is no valve to stick.
+- **Sensor noise**: a new `src/lib/sensorNoise.js` gives a small, time-seeded pseudo-random jitter (deterministic in the seed, so a paused readout does not flicker) applied only in `Hud.jsx`'s displayed range, speed and lateral offset, marked with a leading "≈". The ground truth used for contact, scoring and the flight log is untouched; verified live that a skip-to-end coast shows "≈ 2.015 m/s" on the HUD while the flight log logs the exact "2.000 m/s" underneath.
+- Both are gated behind a new `FLIGHT_NOISE_FROM_LEVEL = 7` in `src/data/levels.js`, wired through a `hasStickyValves`/`hasSensorNoise` pair on `useMission`; levels 1-6 are completely unaffected.
+- Verified via a scratch script that feeding `runCommand` a fixed low (0) vs. high (1) rng produces two different, but each internally deterministic, outcomes, and that a coast command's result is identical regardless of the rng supplied.
+
 ## v1.3.0 — Flight plan mode (third of the "later ideas")
 
 Third piece of the post-v1 roadmap. From level 6 on (Patience, the ion engine level that already teaches "plan far ahead"), a **Flight plan mode** toggle sits beside the usual single-fire controls.

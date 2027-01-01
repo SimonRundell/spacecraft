@@ -122,6 +122,8 @@ function Mission({ level, recordResult, onExit, onNext }) {
         lateralOffset={point.lateralOffset}
         portRadius={__GAME_CONFIG__.docking.portRadius}
         hasLateralThrusters={mission.hasLateralThrusters}
+        hasSensorNoise={mission.hasSensorNoise}
+        noise={__GAME_CONFIG__.noise}
         fuelMass={point.fuelMass}
         time={point.time}
         safeSpeed={__GAME_CONFIG__.docking.safeSpeed}

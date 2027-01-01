@@ -10,6 +10,8 @@ From level 9 on, some missions drift sideways as well as closing in range, and a
 
 From level 6 on (Patience, the plan-far-ahead ion engine level), a **flight plan mode** toggle lets you queue up several burns and coasts, review and edit the list, then run the whole plan in one go instead of firing one command at a time.
 
+From level 7 on (Brute Force, already flown as powerful and twitchy), nothing is quite exact any more. **Sticky valves** mean a burn's actual power and length drift a little from what you commanded, silently, genuinely changing the outcome. **Sensor noise** means the range and speed shown on the HUD (marked with a leading ≈) wander a little too, but only on the display; contact, scoring and the flight log always use the exact true values underneath.
+
 See [DESIGN.md](DESIGN.md) for the full design document, and [PROGRESS.md](PROGRESS.md) for the version-by-version changelog.
 
 ## The physics, in more depth
@@ -112,7 +114,7 @@ src/
                FlightLog.jsx  LevelSelect.jsx  ResultPanel.jsx  Drawer.jsx
                InstructionsDrawer.jsx  EngineShop.jsx  LoadoutPicker.jsx
   hooks/       useMission.js  usePlayback.js  useSaveGame.js
-  lib/         commandInput.js  commandDisplay.js
+  lib/         commandInput.js  commandDisplay.js  sensorNoise.js
 ```
 
 ## Licence

@@ -165,30 +165,44 @@ function rk4Step(y, t, h, burn, g0) {
  * @param {ShipState} state
  * @param {Command} command
  * @param {Loadout} loadout
- * @param {{physics: {timeStep: number, standardGravity: number}, docking: {safeSpeed: number, bounceSpeed: number, restitution: number, portRadius: number}}} config
+ * @param {{physics: {timeStep: number, standardGravity: number}, docking: {safeSpeed: number, bounceSpeed: number, restitution: number, portRadius: number}, noise?: {valvePowerJitter: number, valveDurationJitter: number}}} config `noise` is omitted or undefined on levels where sticky valves are not yet in play.
+ * @param {() => number} [rng] 0-1 random source for the sticky-valve jitter; defaults to Math.random, overridable for deterministic tests.
  * @returns {RunResult}
  */
-export function runCommand(state, command, loadout, config) {
+export function runCommand(state, command, loadout, config, rng = Math.random) {
   const { timeStep, standardGravity: g0 } = config.physics
   const { safeSpeed, bounceSpeed, restitution, portRadius } = config.docking
 
   const startRange = -state.position[0]
   const mount = command.type === 'burn' ? ENGINE_MOUNTS[command.engine] : null
+
+  // Sticky valves: once unlocked, a burn's actual power and length drift a
+  // little from what was commanded, the way a real valve would. The player
+  // is never told by how much; that is the point (leave yourself a margin).
+  let actualPower = command.power
+  let actualDuration = command.duration
+  if (command.type === 'burn' && config.noise) {
+    const powerJitter = 1 + (rng() * 2 - 1) * config.noise.valvePowerJitter
+    const durationJitter = 1 + (rng() * 2 - 1) * config.noise.valveDurationJitter
+    actualPower = Math.min(1, Math.max(0, command.power * powerJitter))
+    actualDuration = Math.max(0, command.duration * durationJitter)
+  }
+
   const burn =
     command.type === 'burn'
       ? {
           engine: loadout[command.engine],
-          commandedT: command.duration,
+          commandedT: actualDuration,
           sign: mount.sign,
           axis: mount.axis,
-          power: command.power,
+          power: actualPower,
           dryMass: state.dryMass,
           cargoMass: state.cargoMass,
         }
       : null
 
-  const commandedEnd = command.duration
-  const tauEnd = burn ? command.duration + burn.engine.spool : command.duration
+  const commandedEnd = burn ? actualDuration : command.duration
+  const tauEnd = burn ? actualDuration + burn.engine.spool : commandedEnd
   const totalDuration = burn ? tauEnd : commandedEnd
 
   let breakpoints

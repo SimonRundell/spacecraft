@@ -6,6 +6,7 @@
 import { useCallback, useMemo, useReducer } from 'react'
 import { runCommand } from '../sim/physics.js'
 import { ENGINES } from '../data/engines.js'
+import { FLIGHT_NOISE_FROM_LEVEL } from '../data/levels.js'
 
 /**
  * @param {import('../data/levels.js').Level} level
@@ -98,13 +99,16 @@ export function useMission(level) {
    * @param {import('../sim/physics.js').Command} command
    * @returns {import('../sim/physics.js').RunResult}
    */
+  const hasStickyValves = state.level.id >= FLIGHT_NOISE_FROM_LEVEL
+
   const fireCommand = useCallback(
     (command) => {
-      const result = runCommand(state.ship, command, state.loadout, __GAME_CONFIG__)
+      const config = hasStickyValves ? __GAME_CONFIG__ : { ...__GAME_CONFIG__, noise: undefined }
+      const result = runCommand(state.ship, command, state.loadout, config)
       dispatch({ type: 'QUEUE_RUN', command, result })
       return result
     },
-    [state.ship, state.loadout],
+    [state.ship, state.loadout, hasStickyValves],
   )
 
   const commitRun = useCallback(() => dispatch({ type: 'COMMIT_RUN' }), [])
@@ -116,6 +120,7 @@ export function useMission(level) {
   const lateralOffset = state.ship.position[2]
   const lateralSpeed = state.ship.velocity[2]
   const hasLateralThrusters = Boolean(state.loadout.left)
+  const hasSensorNoise = hasStickyValves
 
   const isStruggling = useMemo(
     () => state.event === null && range > 0 && state.ship.fuelMass <= 0 && speed <= 0,
@@ -133,6 +138,7 @@ export function useMission(level) {
     lateralOffset,
     lateralSpeed,
     hasLateralThrusters,
+    hasSensorNoise,
     isStruggling,
   }
 }

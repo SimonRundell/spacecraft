@@ -161,3 +161,6 @@ export const CUSTOM_LOADOUT_FROM_LEVEL = 3
 
 /** From this level on (Patience, the plan-far-ahead ion engine level), flight plan mode is available. */
 export const FLIGHT_PLAN_FROM_LEVEL = 6
+
+/** From this level on (Brute Force, already flown as powerful and twitchy), sticky valves and sensor noise are in play. */
+export const FLIGHT_NOISE_FROM_LEVEL = 7

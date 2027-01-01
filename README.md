@@ -12,6 +12,8 @@ From level 6 on (Patience, the plan-far-ahead ion engine level), a **flight plan
 
 From level 7 on (Brute Force, already flown as powerful and twitchy), nothing is quite exact any more. **Sticky valves** mean a burn's actual power and length drift a little from what you commanded, silently, genuinely changing the outcome. **Sensor noise** means the range and speed shown on the HUD (marked with a leading ≈) wander a little too, but only on the display; contact, scoring and the flight log always use the exact true values underneath.
 
+The engine shop shows each engine as a small rotating 3D model rather than a still image, built from the `.glb` files in `public/engines/`, lit and turning steadily like something on display in a showroom. It only actually renders while its card is on screen, and only downscales its own textures once per engine rather than holding the source files' full resolution in GPU memory, since the shop previously exhausted graphics memory outright and brought the whole app down with it. If a browser cannot create a WebGL context at all, the card falls back to a plain poster image instead of crashing.
+
 From level 11 on, a handful of stations are genuinely spinning. Two more buttons, **CW** and **CCW**, fire a small roll thruster that spins your own ship up or down to match, a third physics axis independent of range and lateral position. Touch down with your roll rate more than a small tolerance away from the station's and the docking collar can't take the shear: a new outcome, **tumbled**, whatever your closing speed was.
 
 See [DESIGN.md](DESIGN.md) for the full design document, and [PROGRESS.md](PROGRESS.md) for the version-by-version changelog.
@@ -114,7 +116,7 @@ src/
   scene/       createScene.js  ship.js  station.js  sideView.js  frontView.js
   components/  Hud.jsx  ViewCanvas.jsx  BurnControls.jsx  FlightPlanner.jsx
                FlightLog.jsx  LevelSelect.jsx  ResultPanel.jsx  Drawer.jsx
-               InstructionsDrawer.jsx  EngineShop.jsx  LoadoutPicker.jsx
+               InstructionsDrawer.jsx  EngineShop.jsx  EngineViewer.jsx  LoadoutPicker.jsx
   hooks/       useMission.js  usePlayback.js  useSaveGame.js
   lib/         commandInput.js  commandDisplay.js  sensorNoise.js
 ```

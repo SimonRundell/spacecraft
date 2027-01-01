@@ -1,5 +1,17 @@
 # Progress
 
+## v1.5.1 — Rotating 3D engine previews in the shop
+
+Wired the `.glb` models in `public/engines/` (Puffer, Mule, Whisper, and Beast for Brute) into the engine shop as small rotating turntable previews, in place of a still image, via a new `EngineViewer.jsx` component.
+
+These source models turned out to carry full-resolution PBR texture sets, some several thousand pixels on a side, and loading even one or two of them at native resolution into GPU memory outright exhausted it and took down the whole app's WebGL context, the docking view's included, with an uncaught error. Fixed two ways, found in that order while testing live in the browser:
+
+- Every texture is downscaled in place, once per engine, to a thumbnail-appropriate size (512px on the longer side) the moment its model is cloned, before it is ever added to a scene or rendered a single frame, so the oversized original is never actually uploaded to the GPU.
+- Each card's renderer now only exists while the card is actually scrolled into view (an `IntersectionObserver` creates it on entry and disposes it on exit), so at most a couple of these are ever live at once rather than all four simultaneously regardless of whether they're visible.
+- As a backstop for any machine genuinely short on graphics memory, a failed `WebGLRenderer` construction is now caught rather than left to throw: the card falls back to its static poster image instead of crashing the rest of the app.
+
+Respects `prefers-reduced-motion` (no rotation, poster-like single frame). Ran an accessibility pass: each viewer is a decorative `role="img"` with a text label, keyboard focus order is unaffected since nothing in it is interactive.
+
 ## v1.5.0 — Rotating station (fifth of the "later ideas", first of the two big rewrites)
 
 The first of the two largest items on the roadmap, built as the full version rather than a lighter timing-only puzzle, per an explicit choice. The ship now has a genuine third physics axis: its own roll rate, independent of range and lateral position, which must match a spinning station's spin rate before contact succeeds.

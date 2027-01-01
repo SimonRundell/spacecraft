@@ -5,7 +5,20 @@
  */
 
 import { Drawer } from './Drawer.jsx'
+import { EngineViewer } from './EngineViewer.jsx'
 import { ENGINES } from '../data/engines.js'
+
+/**
+ * Maps an engine's data key to the basename of its model/image pair in
+ * `public/engines/`. The Brute engine's asset pair is named "Beast".
+ * @type {Record<string, string>}
+ */
+const ENGINE_MODEL_FILE = {
+  puffer: 'Puffer',
+  mule: 'Mule',
+  whisper: 'Whisper',
+  brute: 'Beast',
+}
 
 /**
  * @param {Object} props
@@ -29,6 +42,13 @@ export function EngineShop({ open, onClose, returnFocusRef, ownedEngines, scoreB
           const affordable = scoreBank >= engine.cost
           return (
             <div className="shop__item" key={key}>
+              {ENGINE_MODEL_FILE[key] && (
+                <EngineViewer
+                  src={`/engines/${ENGINE_MODEL_FILE[key]}.glb`}
+                  poster={`/engines/${ENGINE_MODEL_FILE[key]}.png`}
+                  label={engine.name}
+                />
+              )}
               <div className="shop__item-header">
                 <strong>{engine.name}</strong>
                 {owned ? (

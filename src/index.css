@@ -236,32 +236,61 @@ a {
   height: 100%;
 }
 
+/* Two overlay panes on top of the single canvas, matching its scissor split
+   exactly, so each view reads as its own panel: a tinted wash, a dividing
+   line, and a label anchored to that pane rather than a corner of the whole. */
+.view-canvas__panes {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  pointer-events: none;
+}
+
+@media (max-width: 899px) {
+  .view-canvas__panes {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr 1fr;
+  }
+}
+
+.view-canvas__pane {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.view-canvas__pane--side {
+  background: linear-gradient(90deg, rgb(74 216 255 / 0.07), rgb(74 216 255 / 0) 60%);
+  border-right: 2px solid var(--colour-border);
+}
+
+.view-canvas__pane--front {
+  background: linear-gradient(270deg, rgb(224 160 48 / 0.07), rgb(224 160 48 / 0) 60%);
+}
+
+@media (max-width: 899px) {
+  .view-canvas__pane--side {
+    background: linear-gradient(180deg, rgb(74 216 255 / 0.07), rgb(74 216 255 / 0) 60%);
+    border-right: none;
+    border-bottom: 2px solid var(--colour-border);
+  }
+
+  .view-canvas__pane--front {
+    background: linear-gradient(0deg, rgb(224 160 48 / 0.07), rgb(224 160 48 / 0) 60%);
+  }
+}
+
 .view-canvas__label {
   position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
   font-size: var(--text-sm);
   color: var(--colour-text-muted);
   background: rgb(0 0 0 / 0.5);
   padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-sm);
-  pointer-events: none;
-}
-
-.view-canvas__label--side {
-  top: var(--space-2);
-  left: var(--space-2);
-}
-
-.view-canvas__label--front {
-  top: var(--space-2);
-  right: var(--space-2);
-}
-
-@media (max-width: 899px) {
-  .view-canvas__label--front {
-    top: 51%;
-    right: auto;
-    left: var(--space-2);
-  }
 }
 
 .view-canvas__rate {
@@ -291,20 +320,9 @@ a {
 }
 
 .view-canvas__crosshair {
-  position: absolute;
-  top: 25%;
-  right: 25%;
+  position: relative;
   width: 2rem;
   height: 2rem;
-  transform: translate(50%, -50%);
-  pointer-events: none;
-}
-
-@media (max-width: 899px) {
-  .view-canvas__crosshair {
-    top: 75%;
-    right: 50%;
-  }
 }
 
 .view-canvas__crosshair::before,

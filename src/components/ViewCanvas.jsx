@@ -115,9 +115,15 @@ export function ViewCanvas({ pointRef, activeEngine, loadout, startRange, rate, 
   return (
     <div className="view-canvas" ref={wrapperRef}>
       <canvas ref={canvasRef} aria-hidden="true" />
-      <span className="view-canvas__label view-canvas__label--side">Side view</span>
-      <span className="view-canvas__label view-canvas__label--front">Front view</span>
-      <span className="view-canvas__crosshair" />
+      <div className="view-canvas__panes" aria-hidden="true">
+        <div className="view-canvas__pane view-canvas__pane--side">
+          <span className="view-canvas__label">Side view</span>
+        </div>
+        <div className="view-canvas__pane view-canvas__pane--front">
+          <span className="view-canvas__label">Front view</span>
+          <span className="view-canvas__crosshair" />
+        </div>
+      </div>
       <span className="view-canvas__rate">{isPlaying ? `\u00d7${rate.toFixed(0)}` : 'Ready'}</span>
       <span className="view-canvas__scale" ref={scaleBarRef} />
     </div>

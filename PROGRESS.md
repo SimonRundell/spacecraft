@@ -1,5 +1,9 @@
 # Progress
 
+## v1.0.2 — Divide the two views
+
+The side and front views shared one continuous black rectangle with nothing but a small corner label telling them apart. Added a dividing line (vertical side-by-side, horizontal when stacked below 900px) and a faint per-pane tint, cyan for the side view and amber for the front view, matching the colours already used for the ship's plume and the station's docking-port glow. Simplified the front-view crosshair to just center in its own pane via flexbox instead of separate percentage offsets for the desktop and stacked layouts.
+
 ## v1.0.1 — In-game instructions
 
 Added a "How to play" help button (top-right, on both the level-select and mission screens) that opens a right-hand slide-in drawer, per the owner's request.

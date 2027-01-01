@@ -4,6 +4,8 @@ A burn-by-burn spacecraft docking game. You fly a ship towards a space station's
 
 A "How to play" button, on both the level-select and mission screens, opens a drawer covering the controls and the physics behind them (thrust and mass, impulse, engine spool-up, coasting, docking speeds), with the actual safe/bounce speed thresholds read live from the game's own configuration.
 
+From level 3 on, an **engine shop** on the level-select screen lets you spend points earned from every docking to permanently unlock Mule, Whisper and Brute, and a loadout step before launch lets you choose which owned engine sits fore and which sits aft, rather than the level fixing it for you. Levels 1-2 stay Puffer-only, no shop, while the basics are still being learned.
+
 See [DESIGN.md](DESIGN.md) for the full design document, and [PROGRESS.md](PROGRESS.md) for the version-by-version changelog.
 
 ## The physics, in more depth
@@ -103,7 +105,8 @@ src/
   data/        engines.js  levels.js
   scene/       createScene.js  ship.js  station.js  sideView.js  frontView.js
   components/  Hud.jsx  ViewCanvas.jsx  BurnControls.jsx  FlightLog.jsx
-               LevelSelect.jsx  ResultPanel.jsx  InstructionsDrawer.jsx
+               LevelSelect.jsx  ResultPanel.jsx  Drawer.jsx
+               InstructionsDrawer.jsx  EngineShop.jsx  LoadoutPicker.jsx
   hooks/       useMission.js  usePlayback.js  useSaveGame.js
 ```
 

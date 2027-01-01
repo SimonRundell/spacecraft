@@ -10,11 +10,13 @@ import { LevelSelect } from './components/LevelSelect.jsx'
 import { ResultPanel } from './components/ResultPanel.jsx'
 import { ViewCanvas } from './components/ViewCanvas.jsx'
 import { InstructionsDrawer } from './components/InstructionsDrawer.jsx'
+import { EngineShop } from './components/EngineShop.jsx'
+import { LoadoutPicker } from './components/LoadoutPicker.jsx'
 import { useMission } from './hooks/useMission.js'
 import { usePlayback } from './hooks/usePlayback.js'
 import { useSaveGame } from './hooks/useSaveGame.js'
 import { scoreDocking, starsForScore } from './sim/scoring.js'
-import { LEVELS } from './data/levels.js'
+import { LEVELS, CUSTOM_LOADOUT_FROM_LEVEL } from './data/levels.js'
 import CMFloatAd from './cmFloatAd.jsx'
 
 const DOCKED_LIKE_EVENTS = new Set(['docked', 'crash', 'stranded', 'lost'])
@@ -120,16 +122,44 @@ function Mission({ level, recordResult, onExit, onNext }) {
 }
 
 export default function App() {
-  const { save, isUnlocked, recordResult } = useSaveGame()
+  const { save, isUnlocked, recordResult, buyEngine } = useSaveGame()
   const [currentLevel, setCurrentLevel] = useState(null)
+  const [pendingLevel, setPendingLevel] = useState(null)
   const [helpOpen, setHelpOpen] = useState(false)
+  const [shopOpen, setShopOpen] = useState(false)
   const helpButtonRef = useRef(null)
+  const shopButtonRef = useRef(null)
+  const loadoutTriggerRef = useRef(null)
+
+  const shopUnlocked = isUnlocked(CUSTOM_LOADOUT_FROM_LEVEL)
+
+  /** @param {import('./data/levels.js').Level} level */
+  function handleSelectLevel(level) {
+    // Whichever element was just clicked (a level card, or the result panel's
+    // Next button) is still the active element at this point in the handler,
+    // so this gets focus back there when the loadout picker closes, without
+    // LevelSelect or ResultPanel needing to know about it.
+    loadoutTriggerRef.current = document.activeElement
+    if (level.id >= CUSTOM_LOADOUT_FROM_LEVEL) {
+      setPendingLevel(level)
+    } else {
+      setCurrentLevel(level)
+    }
+  }
+
+  /** @param {{foreEngine: string, aftEngine: string}} loadout */
+  function handleLaunch(loadout) {
+    setCurrentLevel({ ...pendingLevel, ...loadout })
+    setPendingLevel(null)
+  }
+
+  const overlayOpen = helpOpen || shopOpen || Boolean(pendingLevel)
 
   return (
     <div className="app">
       {/* inert removes this whole region from the tab order and the accessibility tree while
-          the instructions drawer is open, so keyboard and screen-reader focus can't leak behind it. */}
-      <div inert={helpOpen || undefined}>
+          a drawer is open, so keyboard and screen-reader focus can't leak behind it. */}
+      <div inert={overlayOpen || undefined}>
       <button
         type="button"
         className="btn help-button"
@@ -146,7 +176,7 @@ export default function App() {
             level={currentLevel}
             recordResult={recordResult}
             onExit={() => setCurrentLevel(null)}
-            onNext={setCurrentLevel}
+            onNext={handleSelectLevel}
           />
         ) : (
           <>
@@ -155,7 +185,17 @@ export default function App() {
             <h1>Soft Dock</h1>
             <div className="hud__label">Burn, coast, and bring her in gently.</div>
             </div>
-            <LevelSelect isUnlocked={isUnlocked} bestScores={save.bestScores} onSelect={setCurrentLevel} />
+            {shopUnlocked && (
+              <button
+                type="button"
+                className="btn btn--secondary shop-button"
+                onClick={() => setShopOpen(true)}
+                ref={shopButtonRef}
+              >
+                Engine shop ({save.scoreBank.toFixed(0)} pts)
+              </button>
+            )}
+            <LevelSelect isUnlocked={isUnlocked} bestScores={save.bestScores} onSelect={handleSelectLevel} />
           </>
         )}
       </main>
@@ -167,6 +207,24 @@ export default function App() {
       </footer>
       </div>
       <InstructionsDrawer open={helpOpen} onClose={() => setHelpOpen(false)} returnFocusRef={helpButtonRef} />
+      <EngineShop
+        open={shopOpen}
+        onClose={() => setShopOpen(false)}
+        returnFocusRef={shopButtonRef}
+        ownedEngines={save.ownedEngines}
+        scoreBank={save.scoreBank}
+        onBuy={buyEngine}
+      />
+      {pendingLevel && (
+        <LoadoutPicker
+          key={pendingLevel.id}
+          level={pendingLevel}
+          ownedEngines={save.ownedEngines}
+          onClose={() => setPendingLevel(null)}
+          onLaunch={handleLaunch}
+          returnFocusRef={loadoutTriggerRef}
+        />
+      )}
     </div>
   )
 }

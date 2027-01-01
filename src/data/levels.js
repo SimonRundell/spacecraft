@@ -119,3 +119,6 @@ export const LEVELS = [
 ]
 
 export { DRY_MASS }
+
+/** From this level on, the player picks fore/aft from owned engines instead of the level fixing them. */
+export const CUSTOM_LOADOUT_FROM_LEVEL = 3

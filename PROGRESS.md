@@ -1,5 +1,23 @@
 # Progress
 
+## v1.1.0 — Engine shop (first of the "later ideas")
+
+DESIGN.md section 13 lists several post-v1 ideas (lateral thrusters, flight plan mode, sticky valves/sensor noise, engine shop, rotating station, true orbital mechanics). The owner wants all of these eventually, introduced progressively as levels advance, with the engine shop specifically available from level 3 on. This version is the shop, as the first, self-contained piece of that roadmap.
+
+- **Shop economy**, per the owner's choice: every docking (any docking, not just a new best) adds its score to a single cumulative `scoreBank`; engines are bought from that bank, permanently, once. Puffer is owned from the start, free. Mule costs 800, Whisper 1800, Brute 2800, roughly matching how much a well-flown level earns.
+- **`src/hooks/useSaveGame.js`** gained `scoreBank` and `ownedEngines` fields, merged onto existing saves with defaults so nobody's progress resets. `buyEngine(key)` guards against buying twice or buying what you can't afford.
+- **`src/components/EngineShop.jsx`**, a drawer off a new "Engine shop (N pts)" button on the level-select screen, listing every engine's stats, cost and owned/buy state. The button only appears once level 3 is unlocked.
+- **`src/components/LoadoutPicker.jsx`**: from level 3 on, selecting a level (from the grid, or via a result panel's Next) opens a loadout step instead of launching straight in, letting the player choose fore and aft independently from whichever engines they own, defaulting to the level's own suggested pair where it's owned. Levels 1-2 are untouched, still Puffer-only, no picker, so the basics stay exactly as they were.
+- **`src/components/Drawer.jsx`**: extracted the instructions drawer's accessible slide-in panel (focus management, Escape, scrim click) into a shared component, now used by all three drawers.
+
+### Accessibility review
+
+Found one real gap: the loadout picker didn't return focus anywhere on close or cancel, unlike the other two drawers. Fixed by capturing `document.activeElement` at the moment a level is selected (covers both a level-card click and the result panel's Next button, without either needing to know about it) and restoring it when the picker closes. Contrast of the new shop text (success green, accent amber, muted grey, all on the raised surface colour) was checked and comfortably passes: 9.4:1, 7.6:1 and 6.2:1 respectively.
+
+### What's next
+
+Not built yet, per the owner's "coming in as the game progresses" framing: lateral thrusters, flight plan mode, sticky valves/sensor noise, a rotating station to match spin with, and true orbital mechanics. These are bigger, separate pieces of work; engine shop was the one concrete enough to build first.
+
 ## v1.0.6 — Deeper physics teaching in the README
 
 Added "The physics, in more depth" to README.md: the equation of motion, specific impulse and the rocket equation (with a worked delta-v budget for level 6's Whisper engine, showing why that level is thrust/spool-limited rather than fuel-limited), the spool-up impulse derivation for both the trapezoid and triangle cases, why RK4 at a fixed time step is used and why steps are split at ramp corners, fuel exhaustion and contact, and the restitution model behind a bounce. All figures (effective exhaust velocities, the level 6 delta-v budget, the docking thresholds) were checked against the actual code and `.config.json` rather than asserted. This sits above the in-game drawer's plain-language version, for anyone who wants the fuller picture. No code changes.

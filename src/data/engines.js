@@ -4,7 +4,7 @@
 
 /** @typedef {import('../sim/physics.js').Engine} Engine */
 
-/** @type {Record<string, Engine & {character: string}>} */
+/** @type {Record<string, Engine & {character: string, cost: number}>} */
 export const ENGINES = {
   puffer: {
     name: 'Puffer',
@@ -13,6 +13,7 @@ export const ENGINES = {
     spool: 0,
     minPower: 0.01,
     character: 'Cold gas. Predictable, thirsty.',
+    cost: 0,
   },
   mule: {
     name: 'Mule',
@@ -21,6 +22,7 @@ export const ENGINES = {
     spool: 0.5,
     minPower: 0.1,
     character: 'Monopropellant. Good all-rounder, slight lag.',
+    cost: 800,
   },
   whisper: {
     name: 'Whisper',
@@ -29,6 +31,7 @@ export const ENGINES = {
     spool: 5,
     minPower: 0.1,
     character: 'Ion. Sips fuel, needs planning.',
+    cost: 1800,
   },
   brute: {
     name: 'Brute',
@@ -37,8 +40,12 @@ export const ENGINES = {
     spool: 0.2,
     minPower: 0.4,
     character: 'Bipropellant. Powerful and twitchy.',
+    cost: 2800,
   },
 }
+
+/** Engine owned by every new save, free of charge. */
+export const STARTING_ENGINE = 'puffer'
 
 /** Burn duration limits shared by every engine, in seconds. */
 export const BURN_DURATION = { min: 0.1, max: 600, step: 0.1 }

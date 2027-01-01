@@ -472,6 +472,10 @@ a {
 
 /* --- Level select --- */
 
+.shop-button {
+  align-self: flex-start;
+}
+
 .level-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
@@ -631,6 +635,65 @@ a {
   background: var(--colour-surface-raised);
   border-radius: var(--radius-sm);
   padding: 0 var(--space-1);
+}
+
+/* --- Engine shop --- */
+
+.shop__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.shop__item {
+  background: var(--colour-surface-raised);
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.shop__item-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.shop__owned {
+  color: var(--colour-success);
+  font-size: var(--text-sm);
+}
+
+.shop__cost {
+  color: var(--colour-accent);
+  font-size: var(--text-sm);
+  font-family: var(--font-code);
+}
+
+.shop__stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  font-family: var(--font-code);
+  font-size: var(--text-sm);
+}
+
+.shop__stats dt {
+  color: var(--colour-text-muted);
+  display: inline;
+}
+
+.shop__stats dd {
+  display: inline;
+  margin: 0 0 0 var(--space-1);
+}
+
+.shop__stats div {
+  display: flex;
 }
 
 /* --- Footer / licence --- */

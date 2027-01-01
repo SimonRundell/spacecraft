@@ -536,6 +536,13 @@ a {
   cursor: not-allowed;
 }
 
+.level-card__description {
+  color: var(--colour-text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--line-height);
+  margin: 0;
+}
+
 .level-card__stars {
   font-size: var(--text-lg);
   letter-spacing: 0.1em;

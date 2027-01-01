@@ -29,6 +29,7 @@ export function LevelSelect({ isUnlocked, bestScores, onSelect }) {
               {level.id}. {level.name}
             </strong>
             <span className="hud__label">{level.lesson}</span>
+            <p className="level-card__description">{level.description}</p>
             {unlocked ? (
               <span className="level-card__stars">
                 {best ? '\u2605'.repeat(best.stars) + '\u2606'.repeat(3 - best.stars) : 'Not yet flown'}

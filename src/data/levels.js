@@ -22,7 +22,8 @@
  * @property {number} [orbitalRate] Radians/second. Present on levels with true relative orbital motion (the
  *   Clohessy-Wiltshire equations); couples the approach and along-track axes, and turns coasting from "holds
  *   forever" into a genuine orbital drift. Default 0.
- * @property {string} lesson
+ * @property {string} lesson Short, terse summary shown under the level name.
+ * @property {string} description One or two plain sentences, shown on the level card, explaining what the mission actually asks of the player.
  * @property {number} parTime Target mission time for full punctuality score, seconds.
  */
 
@@ -40,6 +41,7 @@ export const LEVELS = [
     foreEngine: 'puffer',
     aftEngine: 'puffer',
     lesson: 'Brake and coast',
+    description: 'A short, gentle approach. Coast in, then fire a single brake to bring your speed down before you touch the port.',
     parTime: 150,
   },
   {
@@ -52,6 +54,7 @@ export const LEVELS = [
     foreEngine: 'puffer',
     aftEngine: 'puffer',
     lesson: 'Stopping distance',
+    description: "A faster start than First Contact. Work out how much range you need to shed that extra speed, and don't leave braking too late.",
     parTime: 110,
   },
   {
@@ -64,6 +67,7 @@ export const LEVELS = [
     foreEngine: 'puffer',
     aftEngine: 'puffer',
     lesson: 'Fuel budget',
+    description: "Barely enough fuel for one clean brake. Waste it on a wrong-sized burn and you won't have enough left to recover.",
     parTime: 140,
   },
   {
@@ -76,6 +80,7 @@ export const LEVELS = [
     foreEngine: 'puffer',
     aftEngine: 'puffer',
     lesson: 'Mass matters',
+    description: 'A heavy cargo hold makes the same engine sluggish. The burn that worked on an empty ship will not be enough here.',
     parTime: 170,
   },
   {
@@ -88,6 +93,7 @@ export const LEVELS = [
     foreEngine: 'mule',
     aftEngine: 'mule',
     lesson: 'Spool-up lag',
+    description: "The Mule engine takes half a second to reach full thrust and the same to spin down. Its effect keeps arriving after you've stopped commanding it, so brake earlier than instinct says.",
     parTime: 130,
   },
   {
@@ -100,6 +106,7 @@ export const LEVELS = [
     foreEngine: 'whisper',
     aftEngine: 'whisper',
     lesson: 'Plan far ahead',
+    description: 'Only 10 kg of the efficient but weak Whisper engine to work with. It needs a long, early burn rather than a late correction, so flight plan mode is available here to queue the whole approach in advance.',
     parTime: 240,
   },
   {
@@ -112,6 +119,7 @@ export const LEVELS = [
     foreEngine: 'brute',
     aftEngine: 'brute',
     lesson: 'Tiny burns',
+    description: 'The Brute engine is powerful but its minimum usable power is high, so even its gentlest burn is a strong one. Fire short, precise bursts rather than holding it open. Sticky valves and sensor noise start here too: nothing is quite exact any more.',
     parTime: 120,
   },
   {
@@ -124,6 +132,7 @@ export const LEVELS = [
     foreEngine: 'mule',
     aftEngine: 'puffer',
     lesson: 'Choose the right tool',
+    description: 'A loaded hold and a Mule fore engine paired with a Puffer aft. The two engines behave very differently, so the right approach uses each for what it is good at.',
     parTime: 160,
   },
   {
@@ -140,6 +149,7 @@ export const LEVELS = [
     lateralOffset: 0,
     lateralVelocity: 0.15,
     lesson: 'Cancel lateral drift early',
+    description: 'The ship starts with a sideways drift as well as closing speed. Left and right thrusters are available to cancel it, and the sooner you do, the less it costs to fix.',
     parTime: 170,
   },
   {
@@ -156,6 +166,7 @@ export const LEVELS = [
     lateralOffset: 4,
     lateralVelocity: 0,
     lesson: 'Translate across, then stop',
+    description: "The ship starts 4 metres off to one side with no sideways speed at all. You'll need to deliberately push across to line up with the port, then cancel that sideways speed again before contact.",
     parTime: 170,
   },
   {
@@ -169,6 +180,7 @@ export const LEVELS = [
     aftEngine: 'puffer',
     stationSpinRate: 0.05,
     lesson: "Match the station's spin before you touch down",
+    description: 'The station is genuinely spinning. New CW/CCW roll thrusters let you match its rate; touch down badly mismatched and the docking collar cannot take the shear, whatever your closing speed.',
     parTime: 300,
   },
   {
@@ -184,6 +196,7 @@ export const LEVELS = [
     againstEngine: 'puffer',
     orbitalRate: 0.00003,
     lesson: 'Even a straight coast drifts now',
+    description: "Far enough out that the station's own orbit matters. Even with every engine off the ship drifts along-track on its own; new Along/Against thrusters correct for it.",
     parTime: 300,
   },
 ]

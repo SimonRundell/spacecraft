@@ -1,5 +1,9 @@
 # Progress
 
+## v1.6.3 — Level descriptions on the level-select cards
+
+Each level card previously showed only its terse `lesson` label ("Brake and coast", "Spool-up lag"). Added a one-or-two-sentence `description` field to every level, explaining what the mission actually asks of the player, and rendered it directly on the card under the lesson label. Checked at both 375px and 1280px widths: the extra text fits comfortably without the cards needing a hover popup instead, which was the fallback if it made them too big.
+
 ## v1.6.2 — Engine shop: brighter, wider lighting
 
 The turntable lighting in `EngineViewer.jsx` was a single key light, a dim rim light and flat ambient, leaving the far side of each model noticeably dark. Boosted the ambient and key/rim intensities, and added a fill light on the opposite side from the key plus a hemisphere light for a softer all-around wash, so the model reads clearly from more angles as it turns rather than mostly from the one lit side.

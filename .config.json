@@ -1,6 +1,6 @@
 {
   "physics": { "timeStep": 0.01, "standardGravity": 9.80665 },
-  "docking": { "safeSpeed": 0.1, "bounceSpeed": 0.3, "restitution": 0.3, "portRadius": 0.8 },
+  "docking": { "safeSpeed": 0.1, "bounceSpeed": 0.3, "restitution": 0.3, "portRadius": 0.8, "spinTolerance": 0.01 },
   "noise": { "valvePowerJitter": 0.04, "valveDurationJitter": 0.03, "sensorRangeJitter": 0.15, "sensorSpeedJitter": 0.02 },
   "playback": { "maxSecondsPerCommand": 8, "minRate": 1 },
   "storageKey": "softdock.save.v1"

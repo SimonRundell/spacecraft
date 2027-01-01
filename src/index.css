@@ -561,6 +561,7 @@ a {
 
 .result__title--crash,
 .result__title--missed,
+.result__title--tumbled,
 .result__title--stranded,
 .result__title--lost {
   color: var(--colour-danger);

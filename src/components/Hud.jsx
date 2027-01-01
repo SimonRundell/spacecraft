@@ -13,6 +13,10 @@ import { sensorNoise } from '../lib/sensorNoise.js'
  * @param {number} [props.lateralOffset] Metres, sideways from the port's centre. Only on levels with lateral thrusters.
  * @param {number} [props.portRadius] Metres; beyond this lateral offset, contact misses the port.
  * @param {boolean} [props.hasLateralThrusters]
+ * @param {number} [props.rollRate] Radians/second, the ship's own roll rate. Only on levels with a rotating station.
+ * @param {number} [props.stationSpinRate] Radians/second; the target the roll rate must match at contact.
+ * @param {number} [props.spinTolerance] Radians/second; the allowed gap between the two.
+ * @param {boolean} [props.hasRotatingStation]
  * @param {boolean} [props.hasSensorNoise] Whether range/speed are shown with a small cosmetic jitter.
  * @param {{sensorRangeJitter: number, sensorSpeedJitter: number}} [props.noise]
  * @param {number} props.fuelMass Kilograms.
@@ -28,6 +32,10 @@ export function Hud({
   lateralOffset,
   portRadius,
   hasLateralThrusters,
+  rollRate,
+  stationSpinRate,
+  spinTolerance,
+  hasRotatingStation,
   hasSensorNoise,
   noise,
   fuelMass,
@@ -47,6 +55,7 @@ export function Hud({
   // trusted to the last digit for the number or for the warning either.
   const isHot = shownRange < 10 && Math.abs(shownSpeed) > safeSpeed
   const isOffCentre = hasLateralThrusters && Math.abs(shownLateralOffset) > portRadius
+  const isSpinMismatched = hasRotatingStation && Math.abs(rollRate - stationSpinRate) > spinTolerance
   const timeToContact = shownSpeed > 0 ? shownRange / shownSpeed : null
   return (
     <div className="hud" role="status" aria-label="Mission readouts">
@@ -74,6 +83,14 @@ export function Hud({
           <span className={`hud__value${isOffCentre ? ' hud__value--warning' : ''}`}>
             {readingPrefix}
             {shownLateralOffset.toFixed(2)} m{isOffCentre ? ' off the port' : ''}
+          </span>
+        </div>
+      )}
+      {hasRotatingStation && (
+        <div className="hud__item">
+          <span className="hud__label">Ship spin (station {stationSpinRate.toFixed(3)})</span>
+          <span className={`hud__value${isSpinMismatched ? ' hud__value--warning' : ''}`}>
+            {rollRate.toFixed(3)} rad/s{isSpinMismatched ? ' mismatched' : ' matched'}
           </span>
         </div>
       )}

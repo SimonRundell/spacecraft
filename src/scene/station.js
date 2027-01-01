@@ -43,6 +43,16 @@ export function createStation() {
   group.add(collar)
   disposables.push(collarGeometry)
 
+  // A radial marker, off-axis so the station's own spin (rotation about x)
+  // is visible at all: every other part above is a solid of revolution
+  // about x, so it would look identical while spinning without this.
+  const markerMaterial = new THREE.MeshStandardMaterial({ color: 0xff4040, emissive: 0x5a0a0a })
+  const markerGeometry = new THREE.BoxGeometry(0.2, 2.6, 0.2)
+  const marker = new THREE.Mesh(markerGeometry, markerMaterial)
+  marker.position.set(4, 3.6, 0)
+  group.add(marker)
+  disposables.push(markerGeometry, markerMaterial)
+
   function dispose() {
     for (const d of disposables) d.dispose()
   }

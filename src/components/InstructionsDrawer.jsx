@@ -13,7 +13,7 @@ import { Drawer } from './Drawer.jsx'
  * @param {{current: HTMLElement|null}} [props.returnFocusRef]
  */
 export function InstructionsDrawer({ open, onClose, returnFocusRef }) {
-  const { safeSpeed, bounceSpeed, portRadius } = __GAME_CONFIG__.docking
+  const { safeSpeed, bounceSpeed, portRadius, spinTolerance } = __GAME_CONFIG__.docking
   const { valvePowerJitter, sensorRangeJitter } = __GAME_CONFIG__.noise
 
   return (
@@ -71,6 +71,16 @@ export function InstructionsDrawer({ open, onClose, returnFocusRef }) {
           {(sensorRangeJitter * 100).toFixed(0)} cm on range, but only on the display, the real ship is exactly
           where the physics says it is underneath, and contact and scoring always use the true values. Either way,
           the lesson is the same: leave yourself more margin than the numbers strictly demand.
+        </p>
+        <p>
+          A few missions have a station that is genuinely spinning. Two more buttons appear, <strong>CW</strong>{' '}
+          and <strong>CCW</strong>, firing a small roll thruster that speeds up or slows down your own ship's spin
+          without touching your range or closing speed at all, the rotational equivalent of the fore and aft
+          engines. The <strong>ship spin</strong> readout shows your own roll rate against the station's; get
+          within {spinTolerance.toFixed(2)} rad/s of it before you touch down, or the docking collar cannot take
+          the shear and you get a new outcome, a <strong>tumble</strong>, whatever your closing speed was. Once you
+          stop firing a roll thruster your spin rate holds steady, the same Newton's first law as coasting along
+          the approach axis, so spin up, let it settle, then make your final approach.
         </p>
       </section>
 

@@ -12,20 +12,21 @@ import { createFrontCamera, updateFrontPosition } from '../scene/frontView.js'
 
 /**
  * @param {Object} props
- * @param {{current: {range: number, speed: number, lateralOffset: number, thrust: number}}} props.pointRef Playback position, updated every frame.
- * @param {'fore'|'aft'|'left'|'right'|null} props.activeEngine Which engine the current/last command used.
+ * @param {{current: {range: number, speed: number, lateralOffset: number, rollAngle: number, thrust: number, time: number}}} props.pointRef Playback position, updated every frame.
+ * @param {'fore'|'aft'|'left'|'right'|'cw'|'ccw'|null} props.activeEngine Which engine the current/last command used.
  * @param {import('../sim/physics.js').Loadout} props.loadout
  * @param {number} props.startRange The level's starting range, for the initial camera framing.
+ * @param {number} [props.stationSpinRate] Radians/second; 0 on levels without a rotating station.
  * @param {number} props.rate Playback rate, e.g. 12 for "x12".
  * @param {boolean} props.isPlaying
  */
-export function ViewCanvas({ pointRef, activeEngine, loadout, startRange, rate, isPlaying }) {
+export function ViewCanvas({ pointRef, activeEngine, loadout, startRange, stationSpinRate = 0, rate, isPlaying }) {
   const wrapperRef = useRef(null)
   const canvasRef = useRef(null)
   const scaleBarRef = useRef(null)
-  const propsRef = useRef({ pointRef, activeEngine, loadout, startRange })
+  const propsRef = useRef({ pointRef, activeEngine, loadout, startRange, stationSpinRate })
   useEffect(() => {
-    propsRef.current = { pointRef, activeEngine, loadout, startRange }
+    propsRef.current = { pointRef, activeEngine, loadout, startRange, stationSpinRate }
   })
 
   useEffect(() => {
@@ -34,7 +35,7 @@ export function ViewCanvas({ pointRef, activeEngine, loadout, startRange, rate, 
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true })
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
 
-    const { scene, ship, dispose } = createScene()
+    const { scene, ship, station, dispose } = createScene()
     let aspectHalf = 1
     const sideCamera = createSideCamera(aspectHalf)
     const frontCamera = createFrontCamera(aspectHalf)
@@ -61,12 +62,19 @@ export function ViewCanvas({ pointRef, activeEngine, loadout, startRange, rate, 
 
     function render(now) {
       if (stopped) return
-      const { pointRef: pRef, activeEngine: engine, loadout: currentLoadout, startRange: fallbackRange } =
-        propsRef.current
-      const p = pRef.current ?? { range: fallbackRange, speed: 0, lateralOffset: 0, thrust: 0 }
+      const {
+        pointRef: pRef,
+        activeEngine: engine,
+        loadout: currentLoadout,
+        startRange: fallbackRange,
+        stationSpinRate: spinRate,
+      } = propsRef.current
+      const p = pRef.current ?? { range: fallbackRange, speed: 0, lateralOffset: 0, rollAngle: 0, thrust: 0, time: 0 }
 
       ship.group.position.x = -p.range
       ship.group.position.z = p.lateralOffset ?? 0
+      ship.group.rotation.x = p.rollAngle ?? 0
+      station.group.rotation.x = spinRate * (p.time ?? 0)
       updateSideFraming(sideCamera, Math.max(p.range, 2), aspectHalf)
       updateFrontPosition(frontCamera, Math.max(p.range, 0.5), p.lateralOffset ?? 0)
 

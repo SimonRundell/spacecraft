@@ -9,6 +9,7 @@ const EVENT_LABEL = {
   bounce: 'Bounced',
   crash: 'Crashed',
   missed: 'Missed the port',
+  tumbled: 'Spin mismatch, sheared off',
   stranded: 'Stranded, out of fuel',
   lost: 'Lost, drifted away',
 }

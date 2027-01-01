@@ -1,5 +1,18 @@
 # Progress
 
+## v1.5.0 — Rotating station (fifth of the "later ideas", first of the two big rewrites)
+
+The first of the two largest items on the roadmap, built as the full version rather than a lighter timing-only puzzle, per an explicit choice. The ship now has a genuine third physics axis: its own roll rate, independent of range and lateral position, which must match a spinning station's spin rate before contact succeeds.
+
+- **Physics** (`src/sim/physics.js`): state gained `rollAngle`/`rollRate` alongside position/velocity; `derivative()` now computes an angular acceleration via a fixed lever arm (`ROLL_ARM`) and an effective moment of inertia (`SHIP_MOI_FACTOR * mass`), the rotational analogue of `F = ma`, whenever the firing mount's axis is `'roll'`. Two new mounts, `cw` and `ccw`, reuse the existing generic engine-mount/loadout lookup unchanged.
+- **New outcome**: `classifyContact` in `docking.js` now takes a `spinMismatch` boolean and returns `'tumbled'` when the gap between ship and station spin rate exceeds `docking.spinTolerance`, checked before the usual speed-based classification, alongside `'missed'`.
+- **Fixed RCS thruster**: `src/data/engines.js` gained a `RCS_ENGINE` constant (8 N, isp 65, no spool lag), fitted automatically (not bought or upgraded) on any level with `stationSpinRate` set, keeping it out of the shop economy.
+- **View**: the station's own group now rotates about the approach axis at a constant rate, and the ship's own hull rotates with its roll angle. Added a red radial marker to the station model (`station.js`) so the spin is actually visible — every other part is a solid of revolution about that axis and would look identical while spinning otherwise.
+- **New level 11, "Spin Match"**: a station spinning at 0.05 rad/s, otherwise a gentle range/speed profile so the new mechanic is isolated rather than combined with something else to learn at the same time. Verified dockable two ways: a scratch script's bisection search (continuous low-power brake, contact speed 0.033 m/s, 58.6/60 kg fuel left) and a full live playthrough in the browser, which also showed the sticky-valve noise (active from level 7 on, and this is level 11) compounding meaningfully over a long, fine-power burn — a genuine interaction between two existing systems, not a conflict.
+- **Accessibility**: ran a review on the new HUD readout and CW/CCW button group; no findings, since both reuse already-verified classes (`.hud__value--warning`, `.engine-toggle__option`, already at the 44×44 touch-target minimum).
+
+Not yet built: true orbital mechanics (Clohessy-Wiltshire), the last and largest item on the roadmap.
+
 ## v1.4.0 — Sticky valves and sensor noise (fourth of the "later ideas")
 
 Fourth piece of the post-v1 roadmap. From level 7 on (Brute Force, already flown as powerful and twitchy), nothing is quite exact any more.

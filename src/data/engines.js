@@ -44,6 +44,19 @@ export const ENGINES = {
   },
 }
 
+/**
+ * Fixed roll (CW/CCW) thruster spec, fitted automatically on any level with
+ * a rotating station. Not bought or upgraded; every ship has the same one.
+ * @type {Engine}
+ */
+export const RCS_ENGINE = {
+  name: 'RCS',
+  maxThrust: 8,
+  isp: 65,
+  spool: 0,
+  minPower: 0.05,
+}
+
 /** Engine owned by every new save, free of charge. */
 export const STARTING_ENGINE = 'puffer'
 

@@ -16,6 +16,7 @@
  * @property {string} [rightEngine] Key into ENGINES. Present on levels with lateral drift.
  * @property {number} [lateralOffset] Starting sideways distance from the port's centre, metres. Default 0.
  * @property {number} [lateralVelocity] Starting sideways speed, m/s. Default 0.
+ * @property {number} [stationSpinRate] Radians/second. Present on levels with a rotating station; the ship's own roll rate must match it within a tolerance at contact.
  * @property {string} lesson
  * @property {number} parTime Target mission time for full punctuality score, seconds.
  */
@@ -151,6 +152,19 @@ export const LEVELS = [
     lateralVelocity: 0,
     lesson: 'Translate across, then stop',
     parTime: 170,
+  },
+  {
+    id: 11,
+    name: 'Spin Match',
+    range: 150,
+    closingSpeed: 1.0,
+    fuel: 60,
+    cargo: 0,
+    foreEngine: 'puffer',
+    aftEngine: 'puffer',
+    stationSpinRate: 0.05,
+    lesson: "Match the station's spin before you touch down",
+    parTime: 300,
   },
 ]
 

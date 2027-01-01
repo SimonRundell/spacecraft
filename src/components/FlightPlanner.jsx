@@ -7,7 +7,7 @@
 import { useState } from 'react'
 import { BURN_DURATION } from '../data/engines.js'
 import { parsePositive, validateBurnInputs } from '../lib/commandInput.js'
-import { describeCommand } from '../lib/commandDisplay.js'
+import { describeCommand, ENGINE_LABEL } from '../lib/commandDisplay.js'
 
 /**
  * @param {Object} props
@@ -15,6 +15,8 @@ import { describeCommand } from '../lib/commandDisplay.js'
  * @param {import('../sim/physics.js').Engine & {name: string}} props.aftEngine
  * @param {(import('../sim/physics.js').Engine & {name: string})|undefined} props.leftEngine
  * @param {(import('../sim/physics.js').Engine & {name: string})|undefined} props.rightEngine
+ * @param {(import('../sim/physics.js').Engine & {name: string})|undefined} props.cwEngine Present on levels with a rotating station.
+ * @param {(import('../sim/physics.js').Engine & {name: string})|undefined} props.ccwEngine Present on levels with a rotating station.
  * @param {Array<{id: number, command: import('../sim/physics.js').Command}>} props.plan
  * @param {(command: import('../sim/physics.js').Command) => void} props.onAdd
  * @param {(id: number) => void} props.onRemove
@@ -27,6 +29,8 @@ export function FlightPlanner({
   aftEngine,
   leftEngine,
   rightEngine,
+  cwEngine,
+  ccwEngine,
   plan,
   onAdd,
   onRemove,
@@ -41,7 +45,14 @@ export function FlightPlanner({
   const [powerClampNote, setPowerClampNote] = useState('')
   const [errors, setErrors] = useState({})
 
-  const engines = { fore: foreEngine, aft: aftEngine, left: leftEngine, right: rightEngine }
+  const engines = {
+    fore: foreEngine,
+    aft: aftEngine,
+    left: leftEngine,
+    right: rightEngine,
+    cw: cwEngine,
+    ccw: ccwEngine,
+  }
   const engine = engines[engineKey]
 
   function handleAddBurn() {
@@ -70,7 +81,7 @@ export function FlightPlanner({
             Engine <span className="field__label-detail">({engine.name})</span>
           </span>
           <div className="engine-toggle" role="group" aria-labelledby="plan-engine-label">
-            {['fore', 'aft', 'left', 'right']
+            {['fore', 'aft', 'left', 'right', 'cw', 'ccw']
               .filter((key) => engines[key])
               .map((key) => (
                 <button
@@ -81,7 +92,7 @@ export function FlightPlanner({
                   onClick={() => setEngineKey(key)}
                   disabled={disabled}
                 >
-                  {key[0].toUpperCase() + key.slice(1)}
+                  {ENGINE_LABEL[key]}
                 </button>
               ))}
           </div>

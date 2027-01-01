@@ -5,7 +5,7 @@
 
 import { useCallback, useMemo, useReducer } from 'react'
 import { runCommand } from '../sim/physics.js'
-import { ENGINES } from '../data/engines.js'
+import { ENGINES, RCS_ENGINE } from '../data/engines.js'
 import { FLIGHT_NOISE_FROM_LEVEL } from '../data/levels.js'
 
 /**
@@ -16,6 +16,8 @@ function initialShipState(level) {
   return {
     position: [-level.range, 0, level.lateralOffset ?? 0],
     velocity: [level.closingSpeed, 0, level.lateralVelocity ?? 0],
+    rollAngle: 0,
+    rollRate: 0,
     dryMass: 900,
     cargoMass: level.cargo,
     fuelMass: level.fuel,
@@ -31,6 +33,10 @@ function loadoutFor(level) {
   const loadout = { fore: ENGINES[level.foreEngine], aft: ENGINES[level.aftEngine] }
   if (level.leftEngine) loadout.left = ENGINES[level.leftEngine]
   if (level.rightEngine) loadout.right = ENGINES[level.rightEngine]
+  if (level.stationSpinRate !== undefined) {
+    loadout.cw = RCS_ENGINE
+    loadout.ccw = RCS_ENGINE
+  }
   return loadout
 }
 
@@ -67,6 +73,7 @@ function reducer(state, action) {
         speed: result.finalState.velocity[0],
         lateralOffset: result.finalState.position[2],
         lateralSpeed: result.finalState.velocity[2],
+        rollRate: result.finalState.rollRate,
         contactSpeed: result.contactSpeed,
         contactLateralOffset: result.contactLateralOffset,
         fuelMass: result.finalState.fuelMass,
@@ -100,15 +107,20 @@ export function useMission(level) {
    * @returns {import('../sim/physics.js').RunResult}
    */
   const hasStickyValves = state.level.id >= FLIGHT_NOISE_FROM_LEVEL
+  const stationSpinRate = state.level.stationSpinRate
 
   const fireCommand = useCallback(
     (command) => {
-      const config = hasStickyValves ? __GAME_CONFIG__ : { ...__GAME_CONFIG__, noise: undefined }
+      const config = {
+        ...__GAME_CONFIG__,
+        docking: { ...__GAME_CONFIG__.docking, stationSpinRate },
+        noise: hasStickyValves ? __GAME_CONFIG__.noise : undefined,
+      }
       const result = runCommand(state.ship, command, state.loadout, config)
       dispatch({ type: 'QUEUE_RUN', command, result })
       return result
     },
-    [state.ship, state.loadout, hasStickyValves],
+    [state.ship, state.loadout, hasStickyValves, stationSpinRate],
   )
 
   const commitRun = useCallback(() => dispatch({ type: 'COMMIT_RUN' }), [])
@@ -120,6 +132,8 @@ export function useMission(level) {
   const lateralOffset = state.ship.position[2]
   const lateralSpeed = state.ship.velocity[2]
   const hasLateralThrusters = Boolean(state.loadout.left)
+  const hasRotatingStation = Boolean(state.loadout.cw)
+  const rollRate = state.ship.rollRate
   const hasSensorNoise = hasStickyValves
 
   const isStruggling = useMemo(
@@ -138,6 +152,9 @@ export function useMission(level) {
     lateralOffset,
     lateralSpeed,
     hasLateralThrusters,
+    hasRotatingStation,
+    stationSpinRate,
+    rollRate,
     hasSensorNoise,
     isStruggling,
   }

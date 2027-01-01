@@ -12,6 +12,8 @@ From level 6 on (Patience, the plan-far-ahead ion engine level), a **flight plan
 
 From level 7 on (Brute Force, already flown as powerful and twitchy), nothing is quite exact any more. **Sticky valves** mean a burn's actual power and length drift a little from what you commanded, silently, genuinely changing the outcome. **Sensor noise** means the range and speed shown on the HUD (marked with a leading ≈) wander a little too, but only on the display; contact, scoring and the flight log always use the exact true values underneath.
 
+From level 11 on, a handful of stations are genuinely spinning. Two more buttons, **CW** and **CCW**, fire a small roll thruster that spins your own ship up or down to match, a third physics axis independent of range and lateral position. Touch down with your roll rate more than a small tolerance away from the station's and the docking collar can't take the shear: a new outcome, **tumbled**, whatever your closing speed was.
+
 See [DESIGN.md](DESIGN.md) for the full design document, and [PROGRESS.md](PROGRESS.md) for the version-by-version changelog.
 
 ## The physics, in more depth

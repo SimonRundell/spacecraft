@@ -9,21 +9,34 @@ const TITLE = {
   docked: 'Docked',
   crash: 'Crashed',
   missed: 'Missed the port',
+  tumbled: "Spin mismatch: sheared off",
   stranded: 'Stranded',
   lost: 'Lost',
 }
 
 /**
  * @param {Object} props
- * @param {'docked'|'crash'|'missed'|'stranded'|'lost'} props.event
+ * @param {'docked'|'crash'|'missed'|'tumbled'|'stranded'|'lost'} props.event
  * @param {number} [props.contactSpeed]
  * @param {number} [props.contactLateralOffset] Present when event is 'missed'.
+ * @param {number} [props.contactRollRate] Present when event is 'tumbled'.
+ * @param {number} [props.stationSpinRate] Present when event is 'tumbled'.
  * @param {{total: number, gentleness: number, fuel: number, economy: number, punctuality: number, penalty: number}} [props.score]
  * @param {boolean} props.hasNext
  * @param {() => void} props.onRetry
  * @param {() => void} props.onNext
  */
-export function ResultPanel({ event, contactSpeed, contactLateralOffset, score, hasNext, onRetry, onNext }) {
+export function ResultPanel({
+  event,
+  contactSpeed,
+  contactLateralOffset,
+  contactRollRate,
+  stationSpinRate,
+  score,
+  hasNext,
+  onRetry,
+  onNext,
+}) {
   const stars = score ? starsForScore(score.total) : 0
   const headingRef = useRef(null)
 
@@ -46,6 +59,12 @@ export function ResultPanel({ event, contactSpeed, contactLateralOffset, score, 
       {contactSpeed !== undefined && <p>Contact speed: {contactSpeed.toFixed(3)} m/s</p>}
       {event === 'missed' && contactLateralOffset !== undefined && (
         <p>{Math.abs(contactLateralOffset).toFixed(2)} m off the port's centre, the wrong side of the ring.</p>
+      )}
+      {event === 'tumbled' && contactRollRate !== undefined && stationSpinRate !== undefined && (
+        <p>
+          Your roll rate was {contactRollRate.toFixed(3)} rad/s against the station's {stationSpinRate.toFixed(3)}{' '}
+          rad/s, too far apart for the collar to take the shear.
+        </p>
       )}
       {score && (
         <div className="result__breakdown">

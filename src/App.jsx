@@ -20,7 +20,7 @@ import { scoreDocking, starsForScore } from './sim/scoring.js'
 import { LEVELS, CUSTOM_LOADOUT_FROM_LEVEL, FLIGHT_PLAN_FROM_LEVEL } from './data/levels.js'
 import CMFloatAd from './cmFloatAd.jsx'
 
-const DOCKED_LIKE_EVENTS = new Set(['docked', 'crash', 'missed', 'stranded', 'lost'])
+const DOCKED_LIKE_EVENTS = new Set(['docked', 'crash', 'missed', 'tumbled', 'stranded', 'lost'])
 
 /** @param {import('./data/levels.js').Level} level */
 function Mission({ level, recordResult, onExit, onNext }) {
@@ -108,6 +108,8 @@ function Mission({ level, recordResult, onExit, onNext }) {
     range: mission.range,
     speed: mission.speed,
     lateralOffset: mission.lateralOffset,
+    rollAngle: mission.state.ship.rollAngle,
+    rollRate: mission.rollRate,
     fuelMass: mission.state.ship.fuelMass,
     time: mission.state.ship.time,
     thrust: 0,
@@ -122,6 +124,10 @@ function Mission({ level, recordResult, onExit, onNext }) {
         lateralOffset={point.lateralOffset}
         portRadius={__GAME_CONFIG__.docking.portRadius}
         hasLateralThrusters={mission.hasLateralThrusters}
+        rollRate={point.rollRate}
+        stationSpinRate={mission.stationSpinRate}
+        spinTolerance={__GAME_CONFIG__.docking.spinTolerance}
+        hasRotatingStation={mission.hasRotatingStation}
         hasSensorNoise={mission.hasSensorNoise}
         noise={__GAME_CONFIG__.noise}
         fuelMass={point.fuelMass}
@@ -135,6 +141,7 @@ function Mission({ level, recordResult, onExit, onNext }) {
         activeEngine={activeEngine}
         loadout={mission.state.loadout}
         startRange={level.range}
+        stationSpinRate={mission.stationSpinRate ?? 0}
         rate={playback.rate}
         isPlaying={playback.isPlaying}
       />
@@ -155,6 +162,8 @@ function Mission({ level, recordResult, onExit, onNext }) {
           aftEngine={mission.state.loadout.aft}
           leftEngine={mission.state.loadout.left}
           rightEngine={mission.state.loadout.right}
+          cwEngine={mission.state.loadout.cw}
+          ccwEngine={mission.state.loadout.ccw}
           plan={plan}
           onAdd={handleAddToPlan}
           onRemove={handleRemoveFromPlan}
@@ -168,6 +177,8 @@ function Mission({ level, recordResult, onExit, onNext }) {
           aftEngine={mission.state.loadout.aft}
           leftEngine={mission.state.loadout.left}
           rightEngine={mission.state.loadout.right}
+          cwEngine={mission.state.loadout.cw}
+          ccwEngine={mission.state.loadout.ccw}
           disabled={playback.isPlaying || finished}
           onFire={handleFire}
         />
@@ -183,6 +194,8 @@ function Mission({ level, recordResult, onExit, onNext }) {
           event={mission.state.event}
           contactSpeed={Math.abs(mission.state.ship.velocity[0])}
           contactLateralOffset={mission.state.ship.position[2]}
+          contactRollRate={mission.state.ship.rollRate}
+          stationSpinRate={mission.stationSpinRate}
           score={score}
           hasNext={Boolean(nextLevel)}
           onRetry={() => {

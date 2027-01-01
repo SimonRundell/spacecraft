@@ -14,10 +14,12 @@ import { parsePositive, validateBurnInputs } from '../lib/commandInput.js'
  * @param {import('../sim/physics.js').Engine & {name: string}} props.aftEngine
  * @param {(import('../sim/physics.js').Engine & {name: string})|undefined} props.leftEngine Present on levels with lateral drift.
  * @param {(import('../sim/physics.js').Engine & {name: string})|undefined} props.rightEngine Present on levels with lateral drift.
+ * @param {(import('../sim/physics.js').Engine & {name: string})|undefined} props.cwEngine Present on levels with a rotating station.
+ * @param {(import('../sim/physics.js').Engine & {name: string})|undefined} props.ccwEngine Present on levels with a rotating station.
  * @param {boolean} props.disabled
  * @param {(command: import('../sim/physics.js').Command) => void} props.onFire
  */
-export function BurnControls({ foreEngine, aftEngine, leftEngine, rightEngine, disabled, onFire }) {
+export function BurnControls({ foreEngine, aftEngine, leftEngine, rightEngine, cwEngine, ccwEngine, disabled, onFire }) {
   const [engineKey, setEngineKey] = useState('aft')
   const [powerText, setPowerText] = useState('100')
   const [burnDurationText, setBurnDurationText] = useState('1')
@@ -25,7 +27,7 @@ export function BurnControls({ foreEngine, aftEngine, leftEngine, rightEngine, d
   const [powerClampNote, setPowerClampNote] = useState('')
   const [errors, setErrors] = useState({})
 
-  const engines = { fore: foreEngine, aft: aftEngine, left: leftEngine, right: rightEngine }
+  const engines = { fore: foreEngine, aft: aftEngine, left: leftEngine, right: rightEngine, cw: cwEngine, ccw: ccwEngine }
   const engine = engines[engineKey]
 
   function handleFire() {
@@ -98,6 +100,28 @@ export function BurnControls({ foreEngine, aftEngine, leftEngine, rightEngine, d
                   disabled={disabled}
                 >
                   Right
+                </button>
+              </>
+            )}
+            {cwEngine && ccwEngine && (
+              <>
+                <button
+                  type="button"
+                  className="engine-toggle__option"
+                  aria-pressed={engineKey === 'cw'}
+                  onClick={() => setEngineKey('cw')}
+                  disabled={disabled}
+                >
+                  CW
+                </button>
+                <button
+                  type="button"
+                  className="engine-toggle__option"
+                  aria-pressed={engineKey === 'ccw'}
+                  onClick={() => setEngineKey('ccw')}
+                  disabled={disabled}
+                >
+                  CCW
                 </button>
               </>
             )}

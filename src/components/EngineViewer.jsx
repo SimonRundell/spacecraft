@@ -85,13 +85,13 @@ function loadModel(src) {
 /**
  * @param {Object} props
  * @param {string} props.src Path to the engine's .glb model.
- * @param {string} [props.poster] Path to a static image shown behind the canvas until the model loads.
- * @param {string} props.label Engine name, for the accessible fallback text.
+ * @param {string} props.label Engine name, for the accessible label and the text fallback.
  */
-export function EngineViewer({ src, poster, label }) {
+export function EngineViewer({ src, label }) {
   const containerRef = useRef(null)
   const canvasRef = useRef(null)
   const [visible, setVisible] = useState(false)
+  const [renderFailed, setRenderFailed] = useState(false)
 
   useEffect(() => {
     const container = containerRef.current
@@ -117,9 +117,10 @@ export function EngineViewer({ src, poster, label }) {
     } catch (error) {
       // A WebGL context can fail to start on a machine that is low on GPU
       // resources, or, as here, one still recovering from an earlier crash.
-      // Fall back to the static poster rather than taking the rest of the
-      // app down with an uncaught error.
-      console.warn('EngineViewer: WebGL unavailable, showing poster only.', error)
+      // Fall back to text rather than taking the rest of the app down with
+      // an uncaught error.
+      console.warn('EngineViewer: WebGL unavailable, falling back to text.', error)
+      setRenderFailed(true)
       return undefined
     }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
@@ -185,14 +186,16 @@ export function EngineViewer({ src, poster, label }) {
     }
   }, [src, visible])
 
+  if (renderFailed) {
+    return (
+      <div ref={containerRef} className="engine-viewer engine-viewer--fallback">
+        <span>{label}</span>
+      </div>
+    )
+  }
+
   return (
-    <div
-      ref={containerRef}
-      className="engine-viewer"
-      style={poster ? { backgroundImage: `url(${poster})` } : undefined}
-      role="img"
-      aria-label={`${label} engine, rotating`}
-    >
+    <div ref={containerRef} className="engine-viewer" role="img" aria-label={`${label} engine, rotating`}>
       {visible && <canvas ref={canvasRef} className="engine-viewer__canvas" />}
     </div>
   )

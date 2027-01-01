@@ -43,11 +43,7 @@ export function EngineShop({ open, onClose, returnFocusRef, ownedEngines, scoreB
           return (
             <div className="shop__item" key={key}>
               {ENGINE_MODEL_FILE[key] && (
-                <EngineViewer
-                  src={`/engines/${ENGINE_MODEL_FILE[key]}.glb`}
-                  poster={`/engines/${ENGINE_MODEL_FILE[key]}.png`}
-                  label={engine.name}
-                />
+                <EngineViewer src={`/engines/${ENGINE_MODEL_FILE[key]}.glb`} label={engine.name} />
               )}
               <div className="shop__item-header">
                 <strong>{engine.name}</strong>

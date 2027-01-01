@@ -722,6 +722,14 @@ a {
   opacity: 1;
 }
 
+.engine-viewer--fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--colour-text-muted);
+  font-size: var(--text-sm);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .engine-viewer__canvas {
     transition: none;

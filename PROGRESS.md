@@ -1,5 +1,9 @@
 # Progress
 
+## v1.6.1 — Engine shop: drop the poster image
+
+Each shop card's background was a static `.png` poster, shown behind the canvas before the `.glb` model loaded (and, previously, in place of it if WebGL failed outright). Removed: the card now shows only the rotating 3D model, on a plain dark background, with nothing behind it while the model is still loading. The WebGL-failure fallback is now plain text (the engine's name) rather than the poster image, matching the same text-fallback pattern already used by the main docking view (v1.6.0). The `.png` files in `public/engines/` are no longer referenced anywhere in the code; left in place in case they are wanted again.
+
 ## v1.6.0 — Orbital mechanics (last of the "later ideas", second of the two big rewrites)
 
 The last item on the roadmap: true relative orbital motion (the Clohessy-Wiltshire equations), built as new levels only, exactly as every other new mechanic this session has been gated, so levels 1-11 are completely unaffected.

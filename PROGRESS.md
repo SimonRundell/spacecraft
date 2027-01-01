@@ -1,5 +1,9 @@
 # Progress
 
+## v1.6.4 — Loadout drawer spacing
+
+The loadout drawer (`LoadoutPicker.jsx`) packed its mount pickers and the Cancel/Launch row flush against each other, reusing `.field`'s tight, single-row gap meant for the burn controls' compact layout. Wrapped its content in a new `.loadout-form` block (flex column, a real gap between each mount picker and the action row) and widened the label-to-button gap within it, so levels with two mount pairs (most) and four (level 12) both read as distinct, breathable sections rather than a run-together column. `.field` itself is untouched, so `BurnControls`, `FlightPlanner` and the HUD are unaffected.
+
 ## v1.6.3 — Level descriptions on the level-select cards
 
 Each level card previously showed only its terse `lesson` label ("Brake and coast", "Spool-up lag"). Added a one-or-two-sentence `description` field to every level, explaining what the mission actually asks of the player, and rendered it directly on the card under the lesson label. Checked at both 375px and 1280px widths: the extra text fits comfortably without the cards needing a hover popup instead, which was the fallback if it made them too big.

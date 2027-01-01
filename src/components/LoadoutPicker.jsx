@@ -82,33 +82,40 @@ export function LoadoutPicker({ level, ownedEngines, onClose, onLaunch, returnFo
 
   return (
     <Drawer open onClose={onClose} returnFocusRef={returnFocusRef} title={`Loadout: ${level.id}. ${level.name}`}>
-      <p className="hud__label">
-        Choose which engine sits at each mount before you launch. Bought engines are yours for every level from here
-        on; visit the engine shop to unlock more.
-      </p>
+      <div className="loadout-form">
+        <p className="hud__label">
+          Choose which engine sits at each mount before you launch. Bought engines are yours for every level from
+          here on; visit the engine shop to unlock more.
+        </p>
 
-      <MountPicker label="Fore (brakes)" ownedKeys={ownedKeys} value={fore} onChange={setFore} />
-      <MountPicker label="Aft (accelerates)" ownedKeys={ownedKeys} value={aft} onChange={setAft} />
-      {hasLateral && (
-        <>
-          <MountPicker label="Left thruster" ownedKeys={ownedKeys} value={left} onChange={setLeft} />
-          <MountPicker label="Right thruster" ownedKeys={ownedKeys} value={right} onChange={setRight} />
-        </>
-      )}
-      {hasOrbital && (
-        <>
-          <MountPicker label="Along (with the orbit)" ownedKeys={ownedKeys} value={along} onChange={setAlong} />
-          <MountPicker label="Against (against the orbit)" ownedKeys={ownedKeys} value={against} onChange={setAgainst} />
-        </>
-      )}
+        <MountPicker label="Fore (brakes)" ownedKeys={ownedKeys} value={fore} onChange={setFore} />
+        <MountPicker label="Aft (accelerates)" ownedKeys={ownedKeys} value={aft} onChange={setAft} />
+        {hasLateral && (
+          <>
+            <MountPicker label="Left thruster" ownedKeys={ownedKeys} value={left} onChange={setLeft} />
+            <MountPicker label="Right thruster" ownedKeys={ownedKeys} value={right} onChange={setRight} />
+          </>
+        )}
+        {hasOrbital && (
+          <>
+            <MountPicker label="Along (with the orbit)" ownedKeys={ownedKeys} value={along} onChange={setAlong} />
+            <MountPicker
+              label="Against (against the orbit)"
+              ownedKeys={ownedKeys}
+              value={against}
+              onChange={setAgainst}
+            />
+          </>
+        )}
 
-      <div className="result__actions">
-        <button type="button" className="btn btn--secondary" onClick={onClose}>
-          Cancel
-        </button>
-        <button type="button" className="btn btn--primary" onClick={handleLaunch}>
-          Launch
-        </button>
+        <div className="result__actions">
+          <button type="button" className="btn btn--secondary" onClick={onClose}>
+            Cancel
+          </button>
+          <button type="button" className="btn btn--primary" onClick={handleLaunch}>
+            Launch
+          </button>
+        </div>
       </div>
     </Drawer>
   )

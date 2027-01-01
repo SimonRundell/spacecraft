@@ -595,6 +595,20 @@ a {
   gap: var(--space-3);
 }
 
+.loadout-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.loadout-form .field {
+  gap: var(--space-2);
+}
+
+.loadout-form .result__actions {
+  margin-top: var(--space-2);
+}
+
 /* --- Help button and instructions drawer --- */
 
 .help-button {

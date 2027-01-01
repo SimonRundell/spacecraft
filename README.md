@@ -2,7 +2,9 @@
 
 A burn-by-burn spacecraft docking game. You fly a ship towards a space station's docking port, choosing an engine, a power level and a burn time, then watch it play out. Touch the port gently and you dock; arrive too fast and you bounce, or break something.
 
-See [DESIGN.md](DESIGN.md) for the full design document.
+A "How to play" button, on both the level-select and mission screens, opens a drawer covering the controls and the physics behind them (thrust and mass, impulse, engine spool-up, coasting, docking speeds), with the actual safe/bounce speed thresholds read live from the game's own configuration.
+
+See [DESIGN.md](DESIGN.md) for the full design document, and [PROGRESS.md](PROGRESS.md) for the version-by-version changelog.
 
 ## Stack
 
@@ -42,7 +44,7 @@ src/
   data/        engines.js  levels.js
   scene/       createScene.js  ship.js  station.js  sideView.js  frontView.js
   components/  Hud.jsx  ViewCanvas.jsx  BurnControls.jsx  FlightLog.jsx
-               LevelSelect.jsx  ResultPanel.jsx
+               LevelSelect.jsx  ResultPanel.jsx  InstructionsDrawer.jsx
   hooks/       useMission.js  usePlayback.js  useSaveGame.js
 ```
 

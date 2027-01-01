@@ -1,5 +1,9 @@
 # Progress
 
+## v1.0.5 — Documentation pass
+
+Brought README.md up to date with the last few versions: the "How to play" drawer, and `InstructionsDrawer.jsx` in the project structure listing. No functional changes.
+
 ## v1.0.4 — Cleaner engine toggle
 
 The Fore/Aft buttons carried their engine's name in brackets, e.g. "Fore (Puffer)", which made them busier to read and meant the two buttons weren't the same width. Moved the name out to the "Engine" field label instead, which now reads "Engine (Puffer)" and updates to whichever engine is currently selected; the buttons themselves are just "Fore" and "Aft".

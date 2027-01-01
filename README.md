@@ -6,6 +6,65 @@ A "How to play" button, on both the level-select and mission screens, opens a dr
 
 See [DESIGN.md](DESIGN.md) for the full design document, and [PROGRESS.md](PROGRESS.md) for the version-by-version changelog.
 
+## The physics, in more depth
+
+The in-game drawer keeps things plain and light on formulas. This section is the fuller version, for anyone who wants to see the actual mechanics behind `src/sim/physics.js` and `src/sim/docking.js`.
+
+### Equation of motion
+
+Everything happens along one axis, with the station's docking port fixed at the origin and the ship starting somewhere on the negative side. Closing speed is just `velocity[0]`; range is `-position[0]`.
+
+At any instant the ship's total mass is `m = dryMass + cargoMass + fuelMass`, and Newton's second law gives its acceleration:
+
+```
+a = sign · F / m
+```
+
+`sign` is `+1` for the aft engine (pushes the ship towards the port) and `-1` for the fore engine (pushes back). `F` is the instantaneous thrust, which is where it gets interesting, because `F` is not simply "power × max thrust": it also depends on how long the engine has been burning.
+
+### Specific impulse, and why it is a fuel-efficiency number, not a thrust number
+
+Each engine's `isp` (specific impulse, in seconds) sets its effective exhaust velocity:
+
+```
+v_e = isp × g0        (g0 = standard gravity, 9.80665 m/s²)
+```
+
+and that, in turn, sets how fast it burns fuel for a given thrust:
+
+```
+mdot = F / v_e = F / (isp × g0)
+```
+
+A high `isp` means the engine gets more impulse out of each kilogram of fuel, not that it pushes harder. The Whisper engine makes this vivid: `isp = 3000 s` gives `v_e ≈ 29,420 m/s`, more than forty times the Puffer's `v_e ≈ 686 m/s`. Plugging both into Tsiolkovsky's rocket equation, `Δv = v_e × ln(m0 / mf)`, for level 6 ("Patience": 900 kg dry, 10 kg of Whisper fuel) gives a theoretical delta-v budget of roughly 325 m/s if every drop were burned, against a closing speed to cancel of just 1.0 m/s. Fuel is nowhere near the binding constraint there; what actually limits you is the engine's own 20 N of thrust and its 5-second spool time, which is exactly what the level's lesson is about. The rocket equation tells you when fuel is the problem and when it very much is not.
+
+### Spool-up: impulse is conserved, but timing is not
+
+An engine with spool time `τ` cannot switch straight to full thrust. Commanding a burn of length `T` produces one of two thrust profiles:
+
+- **`T ≥ τ`** — a trapezoid: thrust ramps `0 → F` over the first `τ` seconds, holds at `F` until the commanded cut-off at `T`, then ramps back down to `0` over a further `τ` seconds, finishing at `T + τ`. Work out the area under that trapezoid and the two ramps exactly cancel out what the plateau seems to be missing: total impulse is still `F × T`, identical to an idealised instant-on engine. What is *not* identical is timing: the burn's effect is still arriving after the commanded end, `τ` seconds later than an instant engine's would. That delay, not a lost impulse, is why a sluggish engine needs to start braking earlier.
+- **`T < τ`** — a triangle: the cut-off arrives before thrust ever reaches `F`, so it peaks at only `F × T / τ` before ramping back down, over a total span of `2T`. Here impulse genuinely is lost: the triangle's area works out to `F × T² / τ`, strictly less than `F × T`. Command a burn shorter than the spool time and you are throwing away thrust you asked for and never got.
+
+### Numerical integration
+
+Position, velocity and fuel mass are advanced with fourth-order Runge-Kutta (RK4) at a fixed time step (`physics.timeStep` in `.config.json`, 0.01 s), not the simpler (and much less accurate) Euler's method. RK4 samples the derivative four times per step, at the start, twice at the midpoint with different estimates, and once at the end, then combines them with 1:2:2:1 weights. That matters here specifically because the derivative is not constant within a step: mass is shrinking as fuel burns, which is itself feeding back into acceleration, a nonlinear coupling that a first-order method would integrate sloppily.
+
+A fixed step size also means the result cannot depend on the player's frame rate: `runCommand` computes an entire burn or coast in one go, as data, before any animation begins. Whatever device plays it back, the physics that produced it was identical.
+
+Three kinds of moment would otherwise get smeared across a step and quietly corrupted: a spool-ramp corner, the instant fuel hits exactly zero, and the commanded end of the burn. Each command's time step is explicitly split at these breakpoints, and fuel exhaustion within a step is pinpointed by bisection rather than left to land wherever the fixed step happened to fall. The same idea extends to contact: when a step would carry the ship's range through zero, the crossing point is found by linear interpolation within that step, so the logged contact speed is the speed at the port, not the speed at the end of whatever 0.01 s slice happened to contain it.
+
+### What happens at contact
+
+Contact speed is compared against two thresholds from `.config.json` (`docking.safeSpeed` and `docking.bounceSpeed`, 0.1 and 0.3 m/s by default):
+
+| Contact speed | Outcome |
+|---|---|
+| ≤ `safeSpeed` | Docked |
+| ≤ `bounceSpeed` | Bounce |
+| above | Crash |
+
+A bounce is not just "try again": it is modelled as an inelastic collision. The ship's velocity is reflected and scaled by the coefficient of restitution, `docking.restitution` (0.3 by default): `v' = -restitution × v`. Since kinetic energy goes as `v²`, that means only `restitution² ≈ 9%` of the closing kinetic energy survives the bounce; the rest is taken to have gone into flexing the docking collar rather than into a neat, clean rebound. It is a deliberately crude model, there is no structural simulation underneath it, but the number is not arbitrary: it is why a bounce always comes back noticeably slower than it went in, never just reversed.
+
 ## Stack
 
 - React + Vite + JavaScript (no TypeScript)

@@ -1,5 +1,9 @@
 # Progress
 
+## v1.0.6 — Deeper physics teaching in the README
+
+Added "The physics, in more depth" to README.md: the equation of motion, specific impulse and the rocket equation (with a worked delta-v budget for level 6's Whisper engine, showing why that level is thrust/spool-limited rather than fuel-limited), the spool-up impulse derivation for both the trapezoid and triangle cases, why RK4 at a fixed time step is used and why steps are split at ramp corners, fuel exhaustion and contact, and the restitution model behind a bounce. All figures (effective exhaust velocities, the level 6 delta-v budget, the docking thresholds) were checked against the actual code and `.config.json` rather than asserted. This sits above the in-game drawer's plain-language version, for anyone who wants the fuller picture. No code changes.
+
 ## v1.0.5 — Documentation pass
 
 Brought README.md up to date with the last few versions: the "How to play" drawer, and `InstructionsDrawer.jsx` in the project structure listing. No functional changes.

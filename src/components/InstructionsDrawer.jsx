@@ -14,6 +14,7 @@ import { useEffect, useRef } from 'react'
  */
 export function InstructionsDrawer({ open, onClose, returnFocusRef }) {
   const panelRef = useRef(null)
+  const { safeSpeed, bounceSpeed } = __GAME_CONFIG__.docking
 
   useEffect(() => {
     if (!open) return
@@ -67,7 +68,8 @@ export function InstructionsDrawer({ open, onClose, returnFocusRef }) {
               The readouts along the top tell you what matters: <strong>range</strong> (distance left to the port),{' '}
               <strong>closing speed</strong> (how fast you are approaching it), <strong>fuel</strong> and{' '}
               <strong>time</strong>. Closing speed turns amber and says "too fast" once you are within 10 metres and
-              still above the safe docking speed, that is your cue to be braking, not firing more forward thrust.
+              still above {safeSpeed.toFixed(2)} m/s, the safe docking speed, that is your cue to be braking, not
+              firing more forward thrust.
             </p>
             <p>
               The <strong>flight log</strong> keeps a running record of every command and what it did, so you can
@@ -105,10 +107,12 @@ export function InstructionsDrawer({ open, onClose, returnFocusRef }) {
               string of small corrections.
             </p>
             <p>
-              Touching the port gently, at or under the safe docking speed, means you dock. A bit faster and you
-              bounce off instead, the ship's velocity reverses and shrinks (some of the energy is lost in the
-              bounce), and you get another go. Faster still and it is a crash, mission over. So the closer you get,
-              the more that closing speed number matters.
+              Touching the port at {safeSpeed.toFixed(2)} m/s or under means you dock. Faster than that, up to{' '}
+              {bounceSpeed.toFixed(2)} m/s, and you bounce off instead, the ship's velocity reverses and shrinks
+              (some of the energy is lost in the bounce), and you get another go at it, the mission is not over.
+              Faster still and it is a crash, mission over. So the closer you get, the more that closing speed number
+              matters, and it is always shown in the flight log as the speed at contact, not whatever the ship ends
+              up doing afterwards.
             </p>
           </section>
         </div>

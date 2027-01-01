@@ -1,5 +1,13 @@
 # Progress
 
+## v1.0.3 — Contact speed and real numbers in the instructions
+
+Prompted by the owner bouncing and asking whether that should have ended the mission, and whether the instructions give the actual safe docking speed.
+
+- **Bounce was already correct**, not a bug: `useMission.js` resets a `'bounce'` event back to `null` so the controls re-enable and play continues, exactly as DESIGN.md intends ("another go"). Confirmed by firing a brake, coasting to a deliberately-engineered 0.200 m/s contact, and checking the Fire/Coast controls stayed enabled afterwards.
+- **The flight log was genuinely confusing, and has been fixed.** For a bounce, `physics.js` reflects and shrinks the ship's velocity on contact (restitution), so the log's "speed" column was showing that post-bounce rebound, not the speed that actually triggered the event — in the owner's screenshot, a rebound of -0.058 m/s sat next to "Bounced" with no visible reason, since -0.058 is well under the safe speed. `runCommand` already computed the real contact speed, it just was not being threaded through. Added `contactSpeed` to the log entry (`useMission.js`) and changed `FlightLog.jsx` to show "contact speed" (the number that decided docked/bounce/crash) for any event, with "rebounds at ..." shown alongside it only for a bounce.
+- **The instructions never stated the actual thresholds.** `InstructionsDrawer.jsx` said "the safe docking speed" without a number. Now reads `__GAME_CONFIG__.docking.safeSpeed`/`bounceSpeed` directly, so the drawer always states the live values (0.10 m/s / 0.30 m/s) and stays correct if those are ever retuned in `.config.json`.
+
 ## v1.0.2 — Divide the two views
 
 The side and front views shared one continuous black rectangle with nothing but a small corner label telling them apart. Added a dividing line (vertical side-by-side, horizontal when stacked below 900px) and a faint per-pane tint, cyan for the side view and amber for the front view, matching the colours already used for the ship's plume and the station's docking-port glow. Simplified the front-view crosshair to just center in its own pane via flexbox instead of separate percentage offsets for the desktop and stacked layouts.

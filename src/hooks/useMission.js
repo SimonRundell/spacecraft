@@ -61,6 +61,7 @@ function reducer(state, action) {
         event: result.event,
         range: -result.finalState.position[0],
         speed: result.finalState.velocity[0],
+        contactSpeed: result.contactSpeed,
         fuelMass: result.finalState.fuelMass,
         time: result.finalState.time,
       }

@@ -1,5 +1,9 @@
 # Progress
 
+## v1.0.4 — Cleaner engine toggle
+
+The Fore/Aft buttons carried their engine's name in brackets, e.g. "Fore (Puffer)", which made them busier to read and meant the two buttons weren't the same width. Moved the name out to the "Engine" field label instead, which now reads "Engine (Puffer)" and updates to whichever engine is currently selected; the buttons themselves are just "Fore" and "Aft".
+
 ## v1.0.3 — Contact speed and real numbers in the instructions
 
 Prompted by the owner bouncing and asking whether that should have ended the mission, and whether the instructions give the actual safe docking speed.

@@ -379,6 +379,11 @@ a {
   color: var(--colour-text-muted);
 }
 
+.field__label-detail {
+  color: var(--colour-primary);
+  font-weight: normal;
+}
+
 .field__input {
   background: var(--colour-surface-raised);
   border: 1px solid var(--colour-border);

@@ -97,7 +97,7 @@ export function BurnControls({ foreEngine, aftEngine, disabled, onFire }) {
       <div className="controls__row">
         <div className="field">
           <span className="field__label" id="engine-label">
-            Engine
+            Engine <span className="field__label-detail">({engine.name})</span>
           </span>
           <div className="engine-toggle" role="group" aria-labelledby="engine-label">
             <button
@@ -107,7 +107,7 @@ export function BurnControls({ foreEngine, aftEngine, disabled, onFire }) {
               onClick={() => setEngineKey('fore')}
               disabled={disabled}
             >
-              Fore ({foreEngine.name})
+              Fore
             </button>
             <button
               type="button"
@@ -116,7 +116,7 @@ export function BurnControls({ foreEngine, aftEngine, disabled, onFire }) {
               onClick={() => setEngineKey('aft')}
               disabled={disabled}
             >
-              Aft ({aftEngine.name})
+              Aft
             </button>
           </div>
         </div>

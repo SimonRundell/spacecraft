@@ -130,11 +130,15 @@ export function EngineViewer({ src, label }) {
     camera.position.set(0, 0.4, 4)
     camera.lookAt(0, 0, 0)
 
-    scene.add(new THREE.AmbientLight(0xffffff, 0.7))
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.3)
+    scene.add(new THREE.AmbientLight(0xffffff, 1.2))
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x404050, 0.8))
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.2)
     keyLight.position.set(3, 4, 5)
     scene.add(keyLight)
-    const rimLight = new THREE.DirectionalLight(0x6fbfff, 0.6)
+    const fillLight = new THREE.DirectionalLight(0xffffff, 1.2)
+    fillLight.position.set(-3, 1, 4)
+    scene.add(fillLight)
+    const rimLight = new THREE.DirectionalLight(0x6fbfff, 1.1)
     rimLight.position.set(-4, -2, -3)
     scene.add(rimLight)
 

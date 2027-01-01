@@ -1,5 +1,9 @@
 # Progress
 
+## v1.6.2 — Engine shop: brighter, wider lighting
+
+The turntable lighting in `EngineViewer.jsx` was a single key light, a dim rim light and flat ambient, leaving the far side of each model noticeably dark. Boosted the ambient and key/rim intensities, and added a fill light on the opposite side from the key plus a hemisphere light for a softer all-around wash, so the model reads clearly from more angles as it turns rather than mostly from the one lit side.
+
 ## v1.6.1 — Engine shop: drop the poster image
 
 Each shop card's background was a static `.png` poster, shown behind the canvas before the `.glb` model loaded (and, previously, in place of it if WebGL failed outright). Removed: the card now shows only the rotating 3D model, on a plain dark background, with nothing behind it while the model is still loading. The WebGL-failure fallback is now plain text (the engine's name) rather than the poster image, matching the same text-fallback pattern already used by the main docking view (v1.6.0). The `.png` files in `public/engines/` are no longer referenced anywhere in the code; left in place in case they are wanted again.

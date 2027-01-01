@@ -8,20 +8,22 @@ import { starsForScore } from '../sim/scoring.js'
 const TITLE = {
   docked: 'Docked',
   crash: 'Crashed',
+  missed: 'Missed the port',
   stranded: 'Stranded',
   lost: 'Lost',
 }
 
 /**
  * @param {Object} props
- * @param {'docked'|'crash'|'stranded'|'lost'} props.event
+ * @param {'docked'|'crash'|'missed'|'stranded'|'lost'} props.event
  * @param {number} [props.contactSpeed]
+ * @param {number} [props.contactLateralOffset] Present when event is 'missed'.
  * @param {{total: number, gentleness: number, fuel: number, economy: number, punctuality: number, penalty: number}} [props.score]
  * @param {boolean} props.hasNext
  * @param {() => void} props.onRetry
  * @param {() => void} props.onNext
  */
-export function ResultPanel({ event, contactSpeed, score, hasNext, onRetry, onNext }) {
+export function ResultPanel({ event, contactSpeed, contactLateralOffset, score, hasNext, onRetry, onNext }) {
   const stars = score ? starsForScore(score.total) : 0
   const headingRef = useRef(null)
 
@@ -42,6 +44,9 @@ export function ResultPanel({ event, contactSpeed, score, hasNext, onRetry, onNe
         {TITLE[event] ?? event}
       </h2>
       {contactSpeed !== undefined && <p>Contact speed: {contactSpeed.toFixed(3)} m/s</p>}
+      {event === 'missed' && contactLateralOffset !== undefined && (
+        <p>{Math.abs(contactLateralOffset).toFixed(2)} m off the port's centre, the wrong side of the ring.</p>
+      )}
       {score && (
         <div className="result__breakdown">
           <span>Gentleness: {score.gentleness.toFixed(0)}</span>

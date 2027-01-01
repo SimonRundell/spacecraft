@@ -19,7 +19,7 @@ import { scoreDocking, starsForScore } from './sim/scoring.js'
 import { LEVELS, CUSTOM_LOADOUT_FROM_LEVEL } from './data/levels.js'
 import CMFloatAd from './cmFloatAd.jsx'
 
-const DOCKED_LIKE_EVENTS = new Set(['docked', 'crash', 'stranded', 'lost'])
+const DOCKED_LIKE_EVENTS = new Set(['docked', 'crash', 'missed', 'stranded', 'lost'])
 
 /** @param {import('./data/levels.js').Level} level */
 function Mission({ level, recordResult, onExit, onNext }) {
@@ -63,6 +63,7 @@ function Mission({ level, recordResult, onExit, onNext }) {
   const point = playback.point ?? {
     range: mission.range,
     speed: mission.speed,
+    lateralOffset: mission.lateralOffset,
     fuelMass: mission.state.ship.fuelMass,
     time: mission.state.ship.time,
     thrust: 0,
@@ -74,6 +75,9 @@ function Mission({ level, recordResult, onExit, onNext }) {
         levelName={`${level.id}. ${level.name}`}
         range={point.range}
         speed={point.speed}
+        lateralOffset={point.lateralOffset}
+        portRadius={__GAME_CONFIG__.docking.portRadius}
+        hasLateralThrusters={mission.hasLateralThrusters}
         fuelMass={point.fuelMass}
         time={point.time}
         safeSpeed={__GAME_CONFIG__.docking.safeSpeed}
@@ -91,6 +95,8 @@ function Mission({ level, recordResult, onExit, onNext }) {
       <BurnControls
         foreEngine={mission.state.loadout.fore}
         aftEngine={mission.state.loadout.aft}
+        leftEngine={mission.state.loadout.left}
+        rightEngine={mission.state.loadout.right}
         disabled={playback.isPlaying || finished}
         onFire={handleFire}
       />
@@ -104,6 +110,7 @@ function Mission({ level, recordResult, onExit, onNext }) {
         <ResultPanel
           event={mission.state.event}
           contactSpeed={Math.abs(mission.state.ship.velocity[0])}
+          contactLateralOffset={mission.state.ship.position[2]}
           score={score}
           hasNext={Boolean(nextLevel)}
           onRetry={() => {

@@ -1,7 +1,8 @@
 /**
- * @file Pure, frame-rate-independent physics for a one-axis docking burn.
- * Imports nothing from React or three.js. The whole command is integrated
- * at once with RK4, then the UI plays the resulting samples back.
+ * @file Pure, frame-rate-independent physics for a docking burn along the
+ * approach axis (x) and, once lateral thrusters are in play, the sideways
+ * axis (z) too. Imports nothing from React or three.js. The whole command is
+ * integrated at once with RK4, then the UI plays the resulting samples back.
  */
 
 import { classifyContact } from './docking.js'
@@ -29,12 +30,25 @@ import { classifyContact } from './docking.js'
  * @typedef {Object} Loadout
  * @property {Engine} fore
  * @property {Engine} aft
+ * @property {Engine} [left] Present on levels with lateral drift.
+ * @property {Engine} [right] Present on levels with lateral drift.
  */
+
+/**
+ * Which state axis a mount pushes along, and which sign of that axis it pushes towards.
+ * @type {Record<string, {axis: 'x'|'z', sign: 1|-1}>}
+ */
+const ENGINE_MOUNTS = {
+  fore: { axis: 'x', sign: -1 },
+  aft: { axis: 'x', sign: 1 },
+  left: { axis: 'z', sign: -1 },
+  right: { axis: 'z', sign: 1 },
+}
 
 /**
  * @typedef {Object} Command
  * @property {'burn'|'coast'} type
- * @property {'fore'|'aft'} [engine] Required when type is 'burn'.
+ * @property {'fore'|'aft'|'left'|'right'} [engine] Required when type is 'burn'.
  * @property {number} [power] 0-1, required when type is 'burn'.
  * @property {number} duration Commanded burn length, or coast length, in seconds.
  */
@@ -44,6 +58,8 @@ import { classifyContact } from './docking.js'
  * @property {number} time
  * @property {number} range Distance to the port (metres); -position[0].
  * @property {number} speed Closing speed (m/s); velocity[0].
+ * @property {number} lateralOffset Sideways distance from the port's centre (metres); position[2].
+ * @property {number} lateralSpeed Sideways speed (m/s); velocity[2].
  * @property {number} fuelMass
  * @property {number} thrust Instantaneous thrust magnitude, newtons.
  */
@@ -52,8 +68,9 @@ import { classifyContact } from './docking.js'
  * @typedef {Object} RunResult
  * @property {Sample[]} samples
  * @property {ShipState} finalState
- * @property {null|'docked'|'bounce'|'crash'|'stranded'|'lost'} event
- * @property {number} [contactSpeed] Present when event is 'docked', 'bounce' or 'crash'.
+ * @property {null|'docked'|'bounce'|'crash'|'missed'|'stranded'|'lost'} event
+ * @property {number} [contactSpeed] Present when event is 'docked', 'bounce', 'crash' or 'missed'.
+ * @property {number} [contactLateralOffset] Present alongside contactSpeed.
  */
 
 /**
@@ -85,51 +102,57 @@ function rampMultiplier(t, commandedT, tau) {
 }
 
 /**
- * Derivative of state for RK4: velocity, acceleration and fuel burn rate.
- * @param {{x: number, v: number, fuel: number}} y
+ * Derivative of state for RK4: both axes' velocity, whichever axis the
+ * firing engine (if any) accelerates, and fuel burn rate.
+ * @param {{x: number, vx: number, z: number, vz: number, fuel: number}} y
  * @param {number} tSinceIgnition
- * @param {{engine: Engine, commandedT: number, sign: 1|-1, dryMass: number, cargoMass: number}|null} burn Null for a coast.
- * @returns {{dx: number, dv: number, dfuel: number, thrust: number}}
+ * @param {{engine: Engine, commandedT: number, sign: 1|-1, axis: 'x'|'z', dryMass: number, cargoMass: number, power: number}|null} burn Null for a coast.
+ * @param {number} g0
+ * @returns {{dx: number, dvx: number, dz: number, dvz: number, dfuel: number, thrust: number}}
  */
 function derivative(y, tSinceIgnition, burn, g0) {
   if (!burn || y.fuel <= 0) {
-    return { dx: y.v, dv: 0, dfuel: 0, thrust: 0 }
+    return { dx: y.vx, dvx: 0, dz: y.vz, dvz: 0, dfuel: 0, thrust: 0 }
   }
-  const { engine, commandedT, sign, dryMass, cargoMass, power } = burn
+  const { engine, commandedT, sign, axis, dryMass, cargoMass, power } = burn
   const ramp = rampMultiplier(tSinceIgnition, commandedT, engine.spool)
   const thrust = power * engine.maxThrust * ramp
   const mass = dryMass + cargoMass + y.fuel
   const mdot = thrust / (engine.isp * g0)
-  return { dx: y.v, dv: (sign * thrust) / mass, dfuel: -mdot, thrust }
+  const accel = (sign * thrust) / mass
+  return {
+    dx: y.vx,
+    dvx: axis === 'x' ? accel : 0,
+    dz: y.vz,
+    dvz: axis === 'z' ? accel : 0,
+    dfuel: -mdot,
+    thrust,
+  }
 }
 
 /**
  * One RK4 step of fixed size h.
- * @returns {{x: number, v: number, fuel: number}}
+ * @returns {{x: number, vx: number, z: number, vz: number, fuel: number}}
  */
 function rk4Step(y, t, h, burn, g0) {
+  function advance(base, k, frac) {
+    return {
+      x: base.x + frac * k.dx,
+      vx: base.vx + frac * k.dvx,
+      z: base.z + frac * k.dz,
+      vz: base.vz + frac * k.dvz,
+      fuel: base.fuel + frac * k.dfuel,
+    }
+  }
   const k1 = derivative(y, t, burn, g0)
-  const k2 = derivative(
-    { x: y.x + (h / 2) * k1.dx, v: y.v + (h / 2) * k1.dv, fuel: y.fuel + (h / 2) * k1.dfuel },
-    t + h / 2,
-    burn,
-    g0,
-  )
-  const k3 = derivative(
-    { x: y.x + (h / 2) * k2.dx, v: y.v + (h / 2) * k2.dv, fuel: y.fuel + (h / 2) * k2.dfuel },
-    t + h / 2,
-    burn,
-    g0,
-  )
-  const k4 = derivative(
-    { x: y.x + h * k3.dx, v: y.v + h * k3.dv, fuel: y.fuel + h * k3.dfuel },
-    t + h,
-    burn,
-    g0,
-  )
+  const k2 = derivative(advance(y, k1, h / 2), t + h / 2, burn, g0)
+  const k3 = derivative(advance(y, k2, h / 2), t + h / 2, burn, g0)
+  const k4 = derivative(advance(y, k3, h), t + h, burn, g0)
   return {
     x: y.x + (h / 6) * (k1.dx + 2 * k2.dx + 2 * k3.dx + k4.dx),
-    v: y.v + (h / 6) * (k1.dv + 2 * k2.dv + 2 * k3.dv + k4.dv),
+    vx: y.vx + (h / 6) * (k1.dvx + 2 * k2.dvx + 2 * k3.dvx + k4.dvx),
+    z: y.z + (h / 6) * (k1.dz + 2 * k2.dz + 2 * k3.dz + k4.dz),
+    vz: y.vz + (h / 6) * (k1.dvz + 2 * k2.dvz + 2 * k3.dvz + k4.dvz),
     fuel: y.fuel + (h / 6) * (k1.dfuel + 2 * k2.dfuel + 2 * k3.dfuel + k4.dfuel),
   }
 }
@@ -142,20 +165,22 @@ function rk4Step(y, t, h, burn, g0) {
  * @param {ShipState} state
  * @param {Command} command
  * @param {Loadout} loadout
- * @param {{physics: {timeStep: number, standardGravity: number}, docking: {safeSpeed: number, bounceSpeed: number, restitution: number}}} config
+ * @param {{physics: {timeStep: number, standardGravity: number}, docking: {safeSpeed: number, bounceSpeed: number, restitution: number, portRadius: number}}} config
  * @returns {RunResult}
  */
 export function runCommand(state, command, loadout, config) {
   const { timeStep, standardGravity: g0 } = config.physics
-  const { safeSpeed, bounceSpeed, restitution } = config.docking
+  const { safeSpeed, bounceSpeed, restitution, portRadius } = config.docking
 
   const startRange = -state.position[0]
+  const mount = command.type === 'burn' ? ENGINE_MOUNTS[command.engine] : null
   const burn =
     command.type === 'burn'
       ? {
-          engine: command.engine === 'fore' ? loadout.fore : loadout.aft,
+          engine: loadout[command.engine],
           commandedT: command.duration,
-          sign: command.engine === 'aft' ? 1 : -1,
+          sign: mount.sign,
+          axis: mount.axis,
           power: command.power,
           dryMass: state.dryMass,
           cargoMass: state.cargoMass,
@@ -175,16 +200,19 @@ export function runCommand(state, command, loadout, config) {
     breakpoints = [0, totalDuration]
   }
 
-  let y = { x: state.position[0], v: state.velocity[0], fuel: state.fuelMass }
+  let y = { x: state.position[0], vx: state.velocity[0], z: state.position[2], vz: state.velocity[2], fuel: state.fuelMass }
   let t = 0
   const samples = []
   let event = null
   let contactSpeed
+  let contactLateralOffset
 
   samples.push({
     time: state.time,
     range: -y.x,
-    speed: y.v,
+    speed: y.vx,
+    lateralOffset: y.z,
+    lateralSpeed: y.vz,
     fuelMass: y.fuel,
     thrust: 0,
   })
@@ -216,21 +244,26 @@ export function runCommand(state, command, loadout, config) {
         const frac = beforeRange / (beforeRange - afterRange)
         const contactH = h * frac
         const atContact = rk4Step(y, segT, contactH, burn, g0)
-        contactSpeed = Math.abs(atContact.v)
+        contactSpeed = Math.abs(atContact.vx)
+        contactLateralOffset = atContact.z
         samples.push({
           time: state.time + segT + contactH,
           range: 0,
-          speed: atContact.v,
+          speed: atContact.vx,
+          lateralOffset: atContact.z,
+          lateralSpeed: atContact.vz,
           fuelMass: Math.max(0, atContact.fuel),
           thrust: derivative(atContact, segT + contactH, burn, g0).thrust,
         })
-        event = classifyContact(contactSpeed, { safeSpeed, bounceSpeed })
+        event = classifyContact(contactSpeed, contactLateralOffset, { safeSpeed, bounceSpeed, portRadius })
         if (event === 'bounce') {
-          y = { x: 0, v: -restitution * atContact.v, fuel: Math.max(0, atContact.fuel) }
+          y = { x: 0, vx: -restitution * atContact.vx, z: atContact.z, vz: atContact.vz, fuel: Math.max(0, atContact.fuel) }
           samples.push({
             time: state.time + segT + contactH,
             range: 0,
-            speed: y.v,
+            speed: y.vx,
+            lateralOffset: y.z,
+            lateralSpeed: y.vz,
             fuelMass: y.fuel,
             thrust: 0,
           })
@@ -242,8 +275,11 @@ export function runCommand(state, command, loadout, config) {
         break outer
       }
 
-      // Lost: range exceeds twice the starting range.
-      if (afterRange > startRange * 2) {
+      // Lost: range exceeds twice the starting range. Skipped when this
+      // command starts exactly at the port (just after a bounce), where
+      // startRange is 0 and any forward drift would otherwise trip this
+      // immediately, with no samples yet recorded to play back.
+      if (startRange > 0 && afterRange > startRange * 2) {
         y = next
         t = segT + h
         event = 'lost'
@@ -257,27 +293,34 @@ export function runCommand(state, command, loadout, config) {
       samples.push({
         time: state.time + t,
         range: -y.x,
-        speed: y.v,
+        speed: y.vx,
+        lateralOffset: y.z,
+        lateralSpeed: y.vz,
         fuelMass: y.fuel,
         thrust: derivative(y, t, burn, g0).thrust,
       })
     }
   }
 
-  if (!event && y.fuel <= 0 && y.v <= 0 && -y.x > safeSpeed) {
+  if (!event && y.fuel <= 0 && y.vx <= 0 && -y.x > safeSpeed) {
     event = 'stranded'
   }
 
   const finalState = {
-    position: [y.x, state.position[1], state.position[2]],
-    velocity: [y.v, state.velocity[1], state.velocity[2]],
+    position: [y.x, state.position[1], y.z],
+    velocity: [y.vx, state.velocity[1], y.vz],
     dryMass: state.dryMass,
     cargoMass: state.cargoMass,
     fuelMass: y.fuel,
     time: state.time + t,
   }
 
-  return { samples, finalState, event, ...(contactSpeed !== undefined ? { contactSpeed } : {}) }
+  return {
+    samples,
+    finalState,
+    event,
+    ...(contactSpeed !== undefined ? { contactSpeed, contactLateralOffset } : {}),
+  }
 }
 
 /**

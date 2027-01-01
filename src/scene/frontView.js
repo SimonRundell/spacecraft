@@ -1,7 +1,8 @@
 /**
  * @file The front view: a perspective camera at the ship's nose, looking
- * towards the port, which grows larger as the ship approaches. A fixed
- * crosshair (drawn in CSS, over the canvas) stays centred in version 1.
+ * straight ahead along the approach axis. A fixed crosshair (drawn in CSS,
+ * over the canvas) marks dead ahead; the port, fixed at the world origin,
+ * drifts away from it on screen whenever the ship is laterally misaligned.
  */
 
 import * as THREE from 'three'
@@ -26,9 +27,14 @@ export function createFrontCamera(aspect) {
 /**
  * @param {THREE.PerspectiveCamera} camera
  * @param {number} range Current distance to the port, metres.
+ * @param {number} [lateralOffset] The ship's sideways distance from the port's centre, metres.
  */
-export function updateFrontPosition(camera, range) {
+export function updateFrontPosition(camera, range, lateralOffset = 0) {
   const offset = Math.min(NOSE_OFFSET, range * 0.9)
-  camera.position.set(-range + offset, 0, 0)
-  camera.lookAt(0, 0, 0)
+  const camX = -range + offset
+  camera.position.set(camX, 0, lateralOffset)
+  // Look straight ahead, parallel to the approach axis, not at the port: when
+  // the ship drifts sideways the port should drift off the crosshair, not
+  // stay locked to it.
+  camera.lookAt(camX + 100, 0, lateralOffset)
 }

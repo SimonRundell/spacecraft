@@ -1,10 +1,11 @@
 /**
  * @file Pre-launch engine choice for level 3 on: pick which owned engine
- * sits fore and which sits aft, instead of the level fixing them. Defaults
- * to the level's own suggested pair where it is owned.
+ * sits at each mount the level has (fore and aft always; left and right too,
+ * on levels with lateral drift), instead of the level fixing them. Defaults
+ * to the level's own suggested engine at each mount where it is owned.
  */
 
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { Drawer } from './Drawer.jsx'
 import { ENGINES } from '../data/engines.js'
 
@@ -18,73 +19,83 @@ function defaultChoice(ownedEngines, suggested) {
 }
 
 /**
+ * One mount's labelled toggle group of owned engines.
+ * @param {Object} props
+ * @param {string} props.label
+ * @param {string[]} props.ownedKeys
+ * @param {string} props.value
+ * @param {(key: string) => void} props.onChange
+ */
+function MountPicker({ label, ownedKeys, value, onChange }) {
+  const labelId = useId()
+  return (
+    <div className="field">
+      <span className="field__label" id={labelId}>
+        {label}
+      </span>
+      <div className="engine-toggle" role="group" aria-labelledby={labelId}>
+        {ownedKeys.map((key) => (
+          <button
+            key={key}
+            type="button"
+            className="engine-toggle__option"
+            aria-pressed={value === key}
+            onClick={() => onChange(key)}
+          >
+            {ENGINES[key].name}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+/**
  * @param {Object} props
  * @param {import('../data/levels.js').Level} props.level
  * @param {string[]} props.ownedEngines
  * @param {() => void} props.onClose
- * @param {(loadout: {foreEngine: string, aftEngine: string}) => void} props.onLaunch
+ * @param {(loadout: {foreEngine: string, aftEngine: string, leftEngine?: string, rightEngine?: string}) => void} props.onLaunch
  * @param {{current: HTMLElement|null}} [props.returnFocusRef]
  */
 export function LoadoutPicker({ level, ownedEngines, onClose, onLaunch, returnFocusRef }) {
+  const hasLateral = Boolean(level.leftEngine && level.rightEngine)
   const [fore, setFore] = useState(() => defaultChoice(ownedEngines, level.foreEngine))
   const [aft, setAft] = useState(() => defaultChoice(ownedEngines, level.aftEngine))
+  const [left, setLeft] = useState(() => defaultChoice(ownedEngines, level.leftEngine ?? 'puffer'))
+  const [right, setRight] = useState(() => defaultChoice(ownedEngines, level.rightEngine ?? 'puffer'))
 
   const ownedKeys = Object.keys(ENGINES).filter((key) => ownedEngines.includes(key))
+
+  function handleLaunch() {
+    onLaunch({
+      foreEngine: fore,
+      aftEngine: aft,
+      ...(hasLateral ? { leftEngine: left, rightEngine: right } : {}),
+    })
+  }
 
   return (
     <Drawer open onClose={onClose} returnFocusRef={returnFocusRef} title={`Loadout: ${level.id}. ${level.name}`}>
       <p className="hud__label">
-        Choose which engine sits fore and which sits aft before you launch. Bought engines are yours for every level
-        from here on; visit the engine shop to unlock more.
+        Choose which engine sits at each mount before you launch. Bought engines are yours for every level from here
+        on; visit the engine shop to unlock more.
       </p>
 
-      <div className="field">
-        <span className="field__label" id="loadout-fore-label">
-          Fore (brakes)
-        </span>
-        <div className="engine-toggle" role="group" aria-labelledby="loadout-fore-label">
-          {ownedKeys.map((key) => (
-            <button
-              key={key}
-              type="button"
-              className="engine-toggle__option"
-              aria-pressed={fore === key}
-              onClick={() => setFore(key)}
-            >
-              {ENGINES[key].name}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="field">
-        <span className="field__label" id="loadout-aft-label">
-          Aft (accelerates)
-        </span>
-        <div className="engine-toggle" role="group" aria-labelledby="loadout-aft-label">
-          {ownedKeys.map((key) => (
-            <button
-              key={key}
-              type="button"
-              className="engine-toggle__option"
-              aria-pressed={aft === key}
-              onClick={() => setAft(key)}
-            >
-              {ENGINES[key].name}
-            </button>
-          ))}
-        </div>
-      </div>
+      <MountPicker label="Fore (brakes)" ownedKeys={ownedKeys} value={fore} onChange={setFore} />
+      <MountPicker label="Aft (accelerates)" ownedKeys={ownedKeys} value={aft} onChange={setAft} />
+      {hasLateral && (
+        <>
+          <MountPicker label="Left thruster" ownedKeys={ownedKeys} value={left} onChange={setLeft} />
+          <MountPicker label="Right thruster" ownedKeys={ownedKeys} value={right} onChange={setRight} />
+        </>
+      )}
 
       <div className="result__actions">
         <button type="button" className="btn btn--secondary" onClick={onClose}>
           Cancel
         </button>
-        <button
-          type="button"
-          className="btn btn--primary"
-          onClick={() => onLaunch({ foreEngine: fore, aftEngine: aft })}
-        >
+        <button type="button" className="btn btn--primary" onClick={handleLaunch}>
           Launch
         </button>
       </div>

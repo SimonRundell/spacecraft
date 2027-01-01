@@ -12,6 +12,10 @@
  * @property {number} cargo Cargo mass, kg.
  * @property {string} foreEngine Key into ENGINES.
  * @property {string} aftEngine Key into ENGINES.
+ * @property {string} [leftEngine] Key into ENGINES. Present on levels with lateral drift.
+ * @property {string} [rightEngine] Key into ENGINES. Present on levels with lateral drift.
+ * @property {number} [lateralOffset] Starting sideways distance from the port's centre, metres. Default 0.
+ * @property {number} [lateralVelocity] Starting sideways speed, m/s. Default 0.
  * @property {string} lesson
  * @property {number} parTime Target mission time for full punctuality score, seconds.
  */
@@ -115,6 +119,38 @@ export const LEVELS = [
     aftEngine: 'puffer',
     lesson: 'Choose the right tool',
     parTime: 160,
+  },
+  {
+    id: 9,
+    name: 'Side Slip',
+    range: 150,
+    closingSpeed: 1.0,
+    fuel: 60,
+    cargo: 0,
+    foreEngine: 'puffer',
+    aftEngine: 'puffer',
+    leftEngine: 'puffer',
+    rightEngine: 'puffer',
+    lateralOffset: 0,
+    lateralVelocity: 0.15,
+    lesson: 'Cancel lateral drift early',
+    parTime: 170,
+  },
+  {
+    id: 10,
+    name: 'Off Axis',
+    range: 180,
+    closingSpeed: 1.2,
+    fuel: 60,
+    cargo: 0,
+    foreEngine: 'puffer',
+    aftEngine: 'puffer',
+    leftEngine: 'puffer',
+    rightEngine: 'puffer',
+    lateralOffset: 4,
+    lateralVelocity: 0,
+    lesson: 'Translate across, then stop',
+    parTime: 170,
   },
 ]
 

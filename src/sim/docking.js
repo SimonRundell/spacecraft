@@ -4,10 +4,12 @@
 
 /**
  * @param {number} speed Absolute closing speed at the moment of contact, m/s.
- * @param {{safeSpeed: number, bounceSpeed: number}} docking
- * @returns {'docked'|'bounce'|'crash'}
+ * @param {number} lateralOffset Sideways distance from the port's centre at contact, metres.
+ * @param {{safeSpeed: number, bounceSpeed: number, portRadius: number}} docking
+ * @returns {'docked'|'bounce'|'crash'|'missed'}
  */
-export function classifyContact(speed, docking) {
+export function classifyContact(speed, lateralOffset, docking) {
+  if (Math.abs(lateralOffset) > docking.portRadius) return 'missed'
   if (speed <= docking.safeSpeed) return 'docked'
   if (speed <= docking.bounceSpeed) return 'bounce'
   return 'crash'

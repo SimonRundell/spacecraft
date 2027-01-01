@@ -13,7 +13,7 @@ import { Drawer } from './Drawer.jsx'
  * @param {{current: HTMLElement|null}} [props.returnFocusRef]
  */
 export function InstructionsDrawer({ open, onClose, returnFocusRef }) {
-  const { safeSpeed, bounceSpeed } = __GAME_CONFIG__.docking
+  const { safeSpeed, bounceSpeed, portRadius } = __GAME_CONFIG__.docking
 
   return (
     <Drawer open={open} onClose={onClose} returnFocusRef={returnFocusRef} title="How to play">
@@ -47,6 +47,14 @@ export function InstructionsDrawer({ open, onClose, returnFocusRef }) {
           for you, from whichever engines you have bought in the <strong>engine shop</strong> on the level-select
           screen. Docking a mission, any mission, adds its score to your shop balance, so flying well pays for the
           next engine.
+        </p>
+        <p>
+          Some missions drift sideways too. When they do, two more buttons appear, <strong>left</strong> and{' '}
+          <strong>right</strong>, firing a thruster that pushes you that way without touching your closing speed.
+          The front view's crosshair marks dead ahead; if the port drifts away from it, or the{' '}
+          <strong>lateral offset</strong> readout grows, you are sliding off to one side and need to correct it.
+          Touch down more than {portRadius.toFixed(1)} m off the port's centre, whatever your closing speed, and
+          you miss it altogether rather than dock or bounce.
         </p>
       </section>
 

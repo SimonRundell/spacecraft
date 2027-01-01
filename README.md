@@ -6,6 +6,8 @@ A "How to play" button, on both the level-select and mission screens, opens a dr
 
 From level 3 on, an **engine shop** on the level-select screen lets you spend points earned from every docking to permanently unlock Mule, Whisper and Brute, and a loadout step before launch lets you choose which owned engine sits fore and which sits aft, rather than the level fixing it for you. Levels 1-2 stay Puffer-only, no shop, while the basics are still being learned.
 
+From level 9 on, some missions drift sideways as well as closing in range, and a ship can carry **lateral thrusters** (left and right) to correct for it. The front view's crosshair marks dead ahead; touch down too far from the port's centre and you miss it outright, whatever your closing speed.
+
 See [DESIGN.md](DESIGN.md) for the full design document, and [PROGRESS.md](PROGRESS.md) for the version-by-version changelog.
 
 ## The physics, in more depth

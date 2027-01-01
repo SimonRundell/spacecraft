@@ -12,9 +12,9 @@ import { createFrontCamera, updateFrontPosition } from '../scene/frontView.js'
 
 /**
  * @param {Object} props
- * @param {{current: {range: number, speed: number, thrust: number}}} props.pointRef Playback position, updated every frame.
- * @param {'fore'|'aft'|null} props.activeEngine Which engine the current/last command used.
- * @param {{fore: import('../sim/physics.js').Engine, aft: import('../sim/physics.js').Engine}} props.loadout
+ * @param {{current: {range: number, speed: number, lateralOffset: number, thrust: number}}} props.pointRef Playback position, updated every frame.
+ * @param {'fore'|'aft'|'left'|'right'|null} props.activeEngine Which engine the current/last command used.
+ * @param {import('../sim/physics.js').Loadout} props.loadout
  * @param {number} props.startRange The level's starting range, for the initial camera framing.
  * @param {number} props.rate Playback rate, e.g. 12 for "x12".
  * @param {boolean} props.isPlaying
@@ -63,15 +63,21 @@ export function ViewCanvas({ pointRef, activeEngine, loadout, startRange, rate, 
       if (stopped) return
       const { pointRef: pRef, activeEngine: engine, loadout: currentLoadout, startRange: fallbackRange } =
         propsRef.current
-      const p = pRef.current ?? { range: fallbackRange, speed: 0, thrust: 0 }
+      const p = pRef.current ?? { range: fallbackRange, speed: 0, lateralOffset: 0, thrust: 0 }
 
       ship.group.position.x = -p.range
+      ship.group.position.z = p.lateralOffset ?? 0
       updateSideFraming(sideCamera, Math.max(p.range, 2), aspectHalf)
-      updateFrontPosition(frontCamera, Math.max(p.range, 0.5))
+      updateFrontPosition(frontCamera, Math.max(p.range, 0.5), p.lateralOffset ?? 0)
 
       const flicker = reducedMotion ? 1 : 0.92 + 0.08 * Math.sin(now / 90)
       const ratio = Math.min(1, Math.abs(p.thrust) / (currentLoadout[engine ?? 'aft']?.maxThrust || 1)) * flicker
-      ship.setThrust(engine === 'fore' ? ratio : 0, engine === 'aft' ? ratio : 0)
+      ship.setThrust(
+        engine === 'fore' ? ratio : 0,
+        engine === 'aft' ? ratio : 0,
+        engine === 'left' ? ratio : 0,
+        engine === 'right' ? ratio : 0,
+      )
 
       if (scaleBarRef.current) {
         const step = scaleBarStep(Math.max(p.range, 2))

@@ -22,10 +22,12 @@ function parsePositive(value) {
  * @param {Object} props
  * @param {import('../sim/physics.js').Engine & {name: string}} props.foreEngine
  * @param {import('../sim/physics.js').Engine & {name: string}} props.aftEngine
+ * @param {(import('../sim/physics.js').Engine & {name: string})|undefined} props.leftEngine Present on levels with lateral drift.
+ * @param {(import('../sim/physics.js').Engine & {name: string})|undefined} props.rightEngine Present on levels with lateral drift.
  * @param {boolean} props.disabled
  * @param {(command: import('../sim/physics.js').Command) => void} props.onFire
  */
-export function BurnControls({ foreEngine, aftEngine, disabled, onFire }) {
+export function BurnControls({ foreEngine, aftEngine, leftEngine, rightEngine, disabled, onFire }) {
   const [engineKey, setEngineKey] = useState('aft')
   const [powerText, setPowerText] = useState('100')
   const [burnDurationText, setBurnDurationText] = useState('1')
@@ -33,7 +35,8 @@ export function BurnControls({ foreEngine, aftEngine, disabled, onFire }) {
   const [powerClampNote, setPowerClampNote] = useState('')
   const [errors, setErrors] = useState({})
 
-  const engine = engineKey === 'fore' ? foreEngine : aftEngine
+  const engines = { fore: foreEngine, aft: aftEngine, left: leftEngine, right: rightEngine }
+  const engine = engines[engineKey]
 
   function validateBurn() {
     const nextErrors = {}
@@ -118,6 +121,28 @@ export function BurnControls({ foreEngine, aftEngine, disabled, onFire }) {
             >
               Aft
             </button>
+            {leftEngine && rightEngine && (
+              <>
+                <button
+                  type="button"
+                  className="engine-toggle__option"
+                  aria-pressed={engineKey === 'left'}
+                  onClick={() => setEngineKey('left')}
+                  disabled={disabled}
+                >
+                  Left
+                </button>
+                <button
+                  type="button"
+                  className="engine-toggle__option"
+                  aria-pressed={engineKey === 'right'}
+                  onClick={() => setEngineKey('right')}
+                  disabled={disabled}
+                >
+                  Right
+                </button>
+              </>
+            )}
           </div>
         </div>
 

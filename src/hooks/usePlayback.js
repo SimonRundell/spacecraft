@@ -15,6 +15,8 @@ const HUD_UPDATE_INTERVAL_MS = 50
  * @property {number} time Mission time, seconds.
  * @property {number} range
  * @property {number} speed
+ * @property {number} lateralOffset
+ * @property {number} lateralSpeed
  * @property {number} fuelMass
  * @property {number} thrust
  */
@@ -26,6 +28,10 @@ const HUD_UPDATE_INTERVAL_MS = 50
  * @returns {PlaybackPoint}
  */
 function sampleAt(samples, missionTime, cursor) {
+  if (samples.length < 2) {
+    const only = samples[0]
+    return { ...only, time: missionTime }
+  }
   const last = samples.length - 1
   let i = Math.min(cursor.current, last - 1)
   while (i < last - 1 && samples[i + 1].time < missionTime) i++
@@ -38,6 +44,8 @@ function sampleAt(samples, missionTime, cursor) {
     time: missionTime,
     range: a.range + (b.range - a.range) * frac,
     speed: a.speed + (b.speed - a.speed) * frac,
+    lateralOffset: a.lateralOffset + (b.lateralOffset - a.lateralOffset) * frac,
+    lateralSpeed: a.lateralSpeed + (b.lateralSpeed - a.lateralSpeed) * frac,
     fuelMass: a.fuelMass + (b.fuelMass - a.fuelMass) * frac,
     thrust: a.thrust + (b.thrust - a.thrust) * frac,
   }

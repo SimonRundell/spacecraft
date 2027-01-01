@@ -1,5 +1,15 @@
 # Progress
 
+## v1.2.0 — Lateral thrusters (second of the "later ideas")
+
+Second piece of the post-v1 roadmap. Missions can now drift sideways as well as close in range, and a ship can carry left/right thrusters to correct for it.
+
+- **Physics** (`src/sim/physics.js`, `src/sim/docking.js`): generalised the one-axis integrator to two independent axes, x (range) and z (lateral). Exactly one engine fires per command, on whichever axis it is mounted to; the other axis simply coasts, per Newton's first law. Contact still triggers on range crossing zero, but now also checks the lateral offset at that instant against a configurable `portRadius`: misaligned by more than that, and the result is a new `'missed'` outcome (hit the station's hull off-port), regardless of closing speed. Verified against every pre-existing worked example in DESIGN.md (no regression) plus new cases: a lateral burn leaves the range axis untouched, lateral drift coasts unchanged during a range-axis burn, and both in- and out-of-tolerance contacts classify correctly.
+- **New mounts**: `left` and `right`, alongside the existing `fore`/`aft`. `BurnControls` only shows the two extra buttons on a level that has them. `LoadoutPicker` (from level 3 on) now offers all four mounts when a level has lateral thrusters, picked from owned engines, same as fore/aft.
+- **Views**: the front view's camera now looks straight ahead along the approach axis, rather than always re-aiming at the port, so a misaligned ship sees the port drift away from the fixed crosshair instead of staying centred. The ship gained two more exhaust plumes for the side thrusters. The HUD gained a "Lateral offset" readout, shown only on levels that use it.
+- **Two new levels**: 9, Side Slip (a small starting lateral velocity, teaching "cancel drift early, it compounds over a long coast") and 10, Off Axis (a starting lateral position offset, teaching a burn-coast-burn translate-and-stop manoeuvre). Both hand-flown and confirmed dockable with comfortable fuel margin before being added.
+- **A real, pre-existing bug found and fixed along the way**: firing any command immediately after a bounce crashed the app. A bounce leaves the ship exactly at the port (range 0), and the "lost" check's `range > 2 × starting range` threshold was also 0 at that point, so any further forward drift tripped it instantly, with no samples yet recorded for the player to watch. This was reachable on any level, not just the new lateral ones. Fixed by skipping that check when a command starts exactly at the port, and hardened `usePlayback`'s sample lookup against a single-sample result as a second line of defence.
+
 ## v1.1.0 — Engine shop (first of the "later ideas")
 
 DESIGN.md section 13 lists several post-v1 ideas (lateral thrusters, flight plan mode, sticky valves/sensor noise, engine shop, rotating station, true orbital mechanics). The owner wants all of these eventually, introduced progressively as levels advance, with the engine shop specifically available from level 3 on. This version is the shop, as the first, self-contained piece of that roadmap.

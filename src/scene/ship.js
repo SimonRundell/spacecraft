@@ -1,6 +1,7 @@
 /**
- * @file Builds the ship from three.js primitives: a hull and two exhaust
- * plumes (fore and aft) whose size tracks actual thrust.
+ * @file Builds the ship from three.js primitives: a hull and, on levels with
+ * lateral thrusters, up to four exhaust plumes (fore, aft, left, right)
+ * whose size tracks actual thrust.
  */
 
 import * as THREE from 'three'
@@ -64,20 +65,55 @@ export function createShip() {
     return mesh
   }
 
+  /**
+   * A lateral-thruster plume, mounted out on a side panel and firing
+   * sideways (along z) instead of along the hull's own axis.
+   * @param {number} zOffset Where the nozzle sits, on the hull's side.
+   * @param {1|-1} direction Which way the plume fires: +1 towards +z, -1 towards -z.
+   * @param {number} colour
+   */
+  function makeLateralPlume(zOffset, direction, colour) {
+    const geometry = new THREE.ConeGeometry(0.22, 0.7, 10, 1, true)
+    geometry.rotateX(direction > 0 ? Math.PI / 2 : -Math.PI / 2)
+    geometry.translate(0, 0, (direction * 0.7) / 2)
+    const material = new THREE.MeshBasicMaterial({
+      color: colour,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+    })
+    const mesh = new THREE.Mesh(geometry, material)
+    mesh.position.set(-0.3, 0, zOffset)
+    mesh.scale.setScalar(0.001)
+    group.add(mesh)
+    disposables.push(geometry, material)
+    return mesh
+  }
+
   // Aft engine pushes the ship forward (+x): its plume fires out the back (-x).
   const aftPlume = makePlume(-1.7, -1, 0xffb060)
   // Fore engine brakes the ship: its plume fires out the front (+x).
   const forePlume = makePlume(2.8, 1, 0x60d0ff)
+  // Left thruster pushes the ship towards -z: its plume fires out the +z side.
+  const leftPlume = makeLateralPlume(1.7, 1, 0xd060ff)
+  // Right thruster pushes the ship towards +z: its plume fires out the -z side.
+  const rightPlume = makeLateralPlume(-1.7, -1, 0xd060ff)
 
   /**
    * @param {number} forePlumeRatio 0-1, thrust/maxThrust for the fore engine.
    * @param {number} aftPlumeRatio 0-1, thrust/maxThrust for the aft engine.
+   * @param {number} [leftPlumeRatio] 0-1, thrust/maxThrust for the left thruster.
+   * @param {number} [rightPlumeRatio] 0-1, thrust/maxThrust for the right thruster.
    */
-  function setThrust(forePlumeRatio, aftPlumeRatio) {
+  function setThrust(forePlumeRatio, aftPlumeRatio, leftPlumeRatio = 0, rightPlumeRatio = 0) {
     forePlume.material.opacity = forePlumeRatio > 0 ? 0.35 + 0.5 * forePlumeRatio : 0
     forePlume.scale.set(0.3 + forePlumeRatio * 1.2, 0.3 + forePlumeRatio, 0.3 + forePlumeRatio * 1.2)
     aftPlume.material.opacity = aftPlumeRatio > 0 ? 0.35 + 0.5 * aftPlumeRatio : 0
     aftPlume.scale.set(0.3 + aftPlumeRatio * 1.2, 0.3 + aftPlumeRatio, 0.3 + aftPlumeRatio * 1.2)
+    leftPlume.material.opacity = leftPlumeRatio > 0 ? 0.35 + 0.5 * leftPlumeRatio : 0
+    leftPlume.scale.set(0.3 + leftPlumeRatio * 1.2, 0.3 + leftPlumeRatio, 0.3 + leftPlumeRatio * 1.2)
+    rightPlume.material.opacity = rightPlumeRatio > 0 ? 0.35 + 0.5 * rightPlumeRatio : 0
+    rightPlume.scale.set(0.3 + rightPlumeRatio * 1.2, 0.3 + rightPlumeRatio, 0.3 + rightPlumeRatio * 1.2)
   }
 
   function dispose() {

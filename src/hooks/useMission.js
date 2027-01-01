@@ -13,8 +13,8 @@ import { ENGINES } from '../data/engines.js'
  */
 function initialShipState(level) {
   return {
-    position: [-level.range, 0, 0],
-    velocity: [level.closingSpeed, 0, 0],
+    position: [-level.range, 0, level.lateralOffset ?? 0],
+    velocity: [level.closingSpeed, 0, level.lateralVelocity ?? 0],
     dryMass: 900,
     cargoMass: level.cargo,
     fuelMass: level.fuel,
@@ -24,10 +24,13 @@ function initialShipState(level) {
 
 /**
  * @param {import('../data/levels.js').Level} level
- * @returns {{fore: import('../sim/physics.js').Engine, aft: import('../sim/physics.js').Engine}}
+ * @returns {import('../sim/physics.js').Loadout}
  */
 function loadoutFor(level) {
-  return { fore: ENGINES[level.foreEngine], aft: ENGINES[level.aftEngine] }
+  const loadout = { fore: ENGINES[level.foreEngine], aft: ENGINES[level.aftEngine] }
+  if (level.leftEngine) loadout.left = ENGINES[level.leftEngine]
+  if (level.rightEngine) loadout.right = ENGINES[level.rightEngine]
+  return loadout
 }
 
 /**
@@ -61,7 +64,10 @@ function reducer(state, action) {
         event: result.event,
         range: -result.finalState.position[0],
         speed: result.finalState.velocity[0],
+        lateralOffset: result.finalState.position[2],
+        lateralSpeed: result.finalState.velocity[2],
         contactSpeed: result.contactSpeed,
+        contactLateralOffset: result.contactLateralOffset,
         fuelMass: result.finalState.fuelMass,
         time: result.finalState.time,
       }
@@ -107,6 +113,9 @@ export function useMission(level) {
   const fuelAtStart = state.level.fuel
   const range = -state.ship.position[0]
   const speed = state.ship.velocity[0]
+  const lateralOffset = state.ship.position[2]
+  const lateralSpeed = state.ship.velocity[2]
+  const hasLateralThrusters = Boolean(state.loadout.left)
 
   const isStruggling = useMemo(
     () => state.event === null && range > 0 && state.ship.fuelMass <= 0 && speed <= 0,
@@ -121,6 +130,9 @@ export function useMission(level) {
     fuelAtStart,
     range,
     speed,
+    lateralOffset,
+    lateralSpeed,
+    hasLateralThrusters,
     isStruggling,
   }
 }

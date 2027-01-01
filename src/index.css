@@ -523,6 +523,93 @@ a {
   gap: var(--space-3);
 }
 
+/* --- Help button and instructions drawer --- */
+
+.help-button {
+  position: fixed;
+  top: var(--space-4);
+  right: var(--space-4);
+  z-index: 30;
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-weight: bold;
+  font-size: var(--text-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.drawer-scrim {
+  position: fixed;
+  inset: 0;
+  background: rgb(0 0 0 / 0.55);
+  z-index: 40;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.drawer {
+  width: min(28rem, 90vw);
+  height: 100%;
+  background: var(--colour-surface);
+  border-left: 1px solid var(--colour-border);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  animation: drawer-in var(--duration-base) var(--ease);
+}
+
+@keyframes drawer-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.drawer__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border-bottom: 1px solid var(--colour-border);
+}
+
+.drawer__header h2 {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+.drawer__body {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-4);
+  max-width: 60ch;
+}
+
+.drawer__body h3 {
+  color: var(--colour-primary);
+  font-size: var(--text-base);
+  margin-top: var(--space-6);
+  margin-bottom: var(--space-2);
+}
+
+.drawer__body h3:first-child {
+  margin-top: 0;
+}
+
+.drawer__body p {
+  margin: 0 0 var(--space-3);
+}
+
+.drawer__body code {
+  background: var(--colour-surface-raised);
+  border-radius: var(--radius-sm);
+  padding: 0 var(--space-1);
+}
+
 /* --- Footer / licence --- */
 
 .app__footer {

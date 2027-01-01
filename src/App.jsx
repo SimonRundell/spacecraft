@@ -2,13 +2,14 @@
  * @file Top-level app: level select, mission screen and result screen.
  */
 
-import { Fragment, useCallback, useEffect, useState } from 'react'
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
 import { Hud } from './components/Hud.jsx'
 import { BurnControls } from './components/BurnControls.jsx'
 import { FlightLog } from './components/FlightLog.jsx'
 import { LevelSelect } from './components/LevelSelect.jsx'
 import { ResultPanel } from './components/ResultPanel.jsx'
 import { ViewCanvas } from './components/ViewCanvas.jsx'
+import { InstructionsDrawer } from './components/InstructionsDrawer.jsx'
 import { useMission } from './hooks/useMission.js'
 import { usePlayback } from './hooks/usePlayback.js'
 import { useSaveGame } from './hooks/useSaveGame.js'
@@ -121,9 +122,23 @@ function Mission({ level, recordResult, onExit, onNext }) {
 export default function App() {
   const { save, isUnlocked, recordResult } = useSaveGame()
   const [currentLevel, setCurrentLevel] = useState(null)
+  const [helpOpen, setHelpOpen] = useState(false)
+  const helpButtonRef = useRef(null)
 
   return (
     <div className="app">
+      {/* inert removes this whole region from the tab order and the accessibility tree while
+          the instructions drawer is open, so keyboard and screen-reader focus can't leak behind it. */}
+      <div inert={helpOpen || undefined}>
+      <button
+        type="button"
+        className="btn help-button"
+        onClick={() => setHelpOpen(true)}
+        ref={helpButtonRef}
+        aria-label="How to play"
+      >
+        ?
+      </button>
       <main className="app__main">
         {currentLevel ? (
           <Mission
@@ -150,6 +165,8 @@ export default function App() {
         </a>
         <span>Soft Dock is released under CC BY-NC-SA 4.0.</span>
       </footer>
+      </div>
+      <InstructionsDrawer open={helpOpen} onClose={() => setHelpOpen(false)} returnFocusRef={helpButtonRef} />
     </div>
   )
 }

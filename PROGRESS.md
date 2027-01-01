@@ -1,5 +1,19 @@
 # Progress
 
+## v1.0.1 — In-game instructions
+
+Added a "How to play" help button (top-right, on both the level-select and mission screens) that opens a right-hand slide-in drawer, per the owner's request.
+
+- `src/components/InstructionsDrawer.jsx` covers two topics: **the controls** (engines, fire/coast, readouts, flight log, skip, nav computer) and **flight physics** (F = ma and why mass matters, impulse, engine spool-up and why it means braking earlier, coasting as Newton's first law, and the safe/bounce/crash speed thresholds), in plain language with a few light formulas, as the owner asked for.
+- The drawer closes on Escape, on clicking the scrim, or via its Close button, and returns focus to whichever help button opened it.
+- While open, the rest of the page (`<main>`, footer, help button) is marked `inert`, so Tab can't leak focus to the dimmed background and screen readers skip it — `aria-modal` alone doesn't trap focus in most browsers, so this was added after testing actual Tab order, not just the ARIA attributes.
+- The owner separately swapped in a real logo (`public/favicon.png`) and added an `app__banner` with it next to the title on the level-select screen; that edit also removed the `<CMFloatAd />` render call from `App.jsx` (the import is still there but unused) — left as-is since it looked like a deliberate choice, not touched here.
+
+### Accessibility review
+
+- Checked contrast of the new drawer text (reuses existing passing tokens), the 44px help button, and keyboard operability.
+- Found and fixed a focus-trap gap: without it, Tab could reach the dimmed level-select buttons and the help button behind the open drawer. Fixed with a native `inert` attribute on a wrapper around everything except the drawer, verified by checking `document.activeElement` while tabbing, not just by reading the markup.
+
 ## v1.0.0 — All five milestones
 
 Built straight through per DESIGN.md section 12, rather than stopping after each milestone, at the owner's request.
